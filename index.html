@@ -1,0 +1,1623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Young King — Oscar Wilde</title>
+<style>
+/* ══════════════════════════════════════
+   FONTS & RESET
+══════════════════════════════════════ */
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=IM+Fell+English:ital@0;1&display=swap');
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+/* ══════════════════════════════════════
+   CSS VARIABLES
+══════════════════════════════════════ */
+:root {
+  --gold:    #d4a843;
+  --gold2:   #f0c060;
+  --gold3:   #a07830;
+  --gold4:   #7a5820;
+  --deep:    #060304;
+  --ruby:    #8b1a1a;
+  --ruby2:   #c02828;
+  --ivory:   #e8dfc8;
+  --bark:    #5a3a18;
+  --bark2:   #3a2010;
+  --stone:   #4a4038;
+  --robe:    #7a3020;
+  --skin:    #f0d0a0;
+  --skin2:   #d0a870;
+}
+
+/* ══════════════════════════════════════
+   BODY / LAYOUT
+══════════════════════════════════════ */
+body {
+  background: var(--deep);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  font-family: 'IM Fell English', serif;
+  overflow: hidden;
+}
+
+/* ══════════════════════════════════════
+   TITLE SCREEN
+══════════════════════════════════════ */
+#title-screen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(ellipse at 50% 60%, #1a0e06 0%, #060304 70%);
+  z-index: 200;
+  transition: opacity 1.8s ease;
+}
+#title-screen h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2.2rem, 5.5vw, 4.5rem);
+  color: var(--gold);
+  letter-spacing: 0.18em;
+  text-align: center;
+  text-shadow: 0 0 60px rgba(212,168,67,0.6), 0 0 120px rgba(212,168,67,0.2);
+  margin-bottom: 0.2em;
+  animation: titlePulse 3s ease-in-out infinite;
+}
+@keyframes titlePulse {
+  0%, 100% { text-shadow: 0 0 60px rgba(212,168,67,0.6); }
+  50%       { text-shadow: 0 0 100px rgba(212,168,67,1), 0 0 200px rgba(212,168,67,0.4); }
+}
+.title-author  { color: #a07830; font-style: italic; font-size: clamp(0.9rem,2vw,1.3rem); letter-spacing: 0.35em; margin-bottom: 0.5em; }
+.title-sub     { color: #6a5028; font-size: clamp(0.7rem,1.5vw,0.9rem); letter-spacing: 0.25em; margin-bottom: 3em; }
+.title-ornament { color: var(--gold4); font-size: 1.4rem; letter-spacing: 0.5em; margin-bottom: 2em; opacity: 0.6; }
+#title-screen button {
+  background: transparent;
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  padding: 0.75em 3em;
+  font-family: 'IM Fell English', serif;
+  font-size: 1rem;
+  letter-spacing: 0.25em;
+  cursor: pointer;
+  transition: all 0.4s;
+}
+#title-screen button:hover {
+  box-shadow: 0 0 30px rgba(212,168,67,0.5);
+  color: var(--gold2);
+  border-color: var(--gold2);
+  background: rgba(212,168,67,0.06);
+}
+
+/* ══════════════════════════════════════
+   MAIN WRAPPER
+══════════════════════════════════════ */
+#wrapper {
+  position: relative;
+  width: min(860px, 99vw);
+}
+canvas {
+  display: block;
+  width: 100%;
+  border: 1px solid #2a1a0a;
+  box-shadow: 0 0 80px rgba(180,120,30,0.25), 0 0 3px var(--gold);
+}
+
+/* ══════════════════════════════════════
+   PROGRESS BAR
+══════════════════════════════════════ */
+#progress-bar  { height: 3px; background: #0e0804; }
+#progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #5a3018, var(--gold));
+  transition: width 0.7s ease;
+  width: 0%;
+}
+
+/* ══════════════════════════════════════
+   UI OVERLAY
+══════════════════════════════════════ */
+#ui-overlay {
+  background: linear-gradient(to bottom, #0c0806, #060304);
+  border: 1px solid #2a1a0a;
+  border-top: none;
+  padding: 0.8rem 1.4rem 1rem;
+}
+#scene-title-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+#scene-label   { color: rgba(212,168,67,0.8); font-family: 'Playfair Display', serif; font-size: 0.74rem; letter-spacing: 0.3em; text-transform: uppercase; }
+#scene-counter { color: #5a3a18; font-size: 0.7rem; letter-spacing: 0.1em; }
+
+#narr-text {
+  color: #c8a060;
+  font-size: clamp(0.78rem, 1.7vw, 0.95rem);
+  font-style: italic;
+  text-align: center;
+  line-height: 1.8;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+  min-height: 3em;
+}
+#narr-text.visible { opacity: 1; }
+
+/* ══════════════════════════════════════
+   CONTROLS
+══════════════════════════════════════ */
+#controls {
+  display: flex;
+  gap: 0.8rem;
+  margin-top: 0.8rem;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.btn {
+  background: transparent;
+  border: 1px solid #3a2a10;
+  color: #906820;
+  padding: 0.4em 1.4em;
+  font-family: 'IM Fell English', serif;
+  font-size: 0.82rem;
+  cursor: pointer;
+  letter-spacing: 0.12em;
+  transition: all 0.3s;
+}
+.btn:hover { border-color: var(--gold); color: var(--gold); background: rgba(212,168,67,0.06); }
+.btn-line   { border-color: #5a3a18; color: #7a5030; font-size: 0.76rem; padding: 0.4em 1em; }
+.btn-line:hover { border-color: #c8a060; color: #c8a060; }
+
+/* ══════════════════════════════════════
+   CHAPTER MAP (scene dots)
+══════════════════════════════════════ */
+#chapter-dots {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-top: 0.5rem;
+  justify-content: center;
+}
+.dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  border: 1px solid #5a3a18;
+  background: transparent;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+.dot.active   { background: var(--gold); border-color: var(--gold); box-shadow: 0 0 6px rgba(212,168,67,0.6); }
+.dot.visited  { background: #5a3a18; border-color: var(--gold4); }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════
+     TITLE SCREEN
+══════════════════════════════════════ -->
+<div id="title-screen">
+  <div class="title-ornament">✦ ✦ ✦</div>
+  <h1>The Young King</h1>
+  <div class="title-author">Oscar Wilde</div>
+  <div class="title-sub">A Fairy Tale &middot; 1888</div>
+  <button onclick="startStory()">Begin the Tale</button>
+</div>
+
+<!-- ══════════════════════════════════════
+     MAIN STAGE
+══════════════════════════════════════ -->
+<div id="wrapper">
+  <div id="progress-bar"><div id="progress-fill"></div></div>
+  <canvas id="c" width="860" height="500"></canvas>
+  <div id="ui-overlay">
+    <div id="scene-title-bar">
+      <div id="scene-label">Prologue</div>
+      <div id="scene-counter">1 / 9</div>
+    </div>
+    <p id="narr-text"></p>
+    <div id="controls">
+      <button class="btn" onclick="prevScene()">&#9666; Previous</button>
+      <button class="btn btn-line" onclick="cycleDialogue()">Next Line &#9654;</button>
+      <button class="btn" onclick="nextScene()">Next Scene &#9654;</button>
+      <button class="btn btn-line" id="voice-toggle" onclick="toggleVoice()" title="Toggle voice narration">&#128266; Voice On</button>
+    </div>
+    <div id="chapter-dots"></div>
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════════════════
+   SETUP
+══════════════════════════════════════════════════════════════ */
+const canvas = document.getElementById('c');
+const ctx    = canvas.getContext('2d');
+const W = 860, H = 500;
+
+let tick = 0;
+let currentScene = 0;
+let fadeAlpha    = 0;
+let fadeDir      = 0;
+let pendingScene = -1;
+let dialogueIndex = 0;
+let activeBubble  = null;
+let bubbleTypeTimer = 0;
+let visitedScenes = new Set([0]);
+
+/* ══════════════════════════════════════════════════════════════
+   COLOUR PALETTE
+══════════════════════════════════════════════════════════════ */
+const P = {
+  gold:  '#d4a843', gold2: '#f0c060', gold3: '#a07830', gold4: '#7a5820',
+  deep:  '#060304',
+  ruby:  '#8b1a1a', ruby2: '#c02828',
+  ivory: '#e8dfc8',
+  bark:  '#5a3a18', bark2: '#3a2010',
+  stone: '#4a4038',
+  robe:  '#7a3020', robe2: '#5a2010',
+  skin:  '#f0d0a0', skin2: '#d0a870',
+  seaDeep: '#050a18',
+};
+
+/* ══════════════════════════════════════════════════════════════
+   PARTICLE SYSTEM
+══════════════════════════════════════════════════════════════ */
+class Particle {
+  constructor(x, y, opts = {}) {
+    this.x = x; this.y = y;
+    this.vx = (Math.random() - 0.5) * (opts.spread || 2);
+    this.vy = -(Math.random() * 2 + 0.5) * (opts.rise || 1);
+    this.life    = 1;
+    this.decay   = opts.decay   || (0.008 + Math.random() * 0.01);
+    this.r       = opts.r       || 2;
+    this.color   = opts.color   || 'rgba(255,200,80,0.8)';
+    this.gravity = opts.gravity || 0;
+  }
+  update() {
+    this.x  += this.vx;
+    this.y  += this.vy;
+    this.vy += this.gravity;
+    this.vx *= 0.99;
+    this.life -= this.decay;
+  }
+  draw(c) {
+    c.save();
+    c.globalAlpha = Math.max(0, this.life);
+    c.fillStyle   = this.color;
+    c.beginPath();
+    c.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+    c.fill();
+    c.restore();
+  }
+}
+
+let particles = [];
+function spawnP(x, y, n, opts) { for (let i = 0; i < n; i++) particles.push(new Particle(x, y, opts)); }
+function tickParticles() {
+  particles = particles.filter(p => { p.update(); return p.life > 0; });
+  particles.forEach(p => p.draw(ctx));
+}
+
+/* ══════════════════════════════════════════════════════════════
+   DIALOGUE DATA  (9 scenes)
+══════════════════════════════════════════════════════════════ */
+const DIALOGUES = [
+  // 0 — Prologue: The Hidden Heir
+  [
+    { speaker: 'Old Woodcutter', text: 'They say a king once hid his son away — born of a low-born love, a secret child raised among goatherds.', x: 200, y: 260, side: 'left' },
+    { speaker: 'Young King',     text: 'I have lived all my life among the hills. Why do these men come for me with silk and gold?', x: 330, y: 295, side: 'right' },
+    { speaker: 'Royal Herald',   text: 'Your grandfather the King is dead. You are the heir. You shall be crowned tomorrow at dawn.', x: 660, y: 285, side: 'right' },
+    { speaker: 'Young King',     text: 'I... I am the King? Then I must see everything this palace holds — every gem, every robe!', x: 330, y: 295, side: 'left' },
+  ],
+  // 1 — Palace: Obsession with Beauty
+  [
+    { speaker: 'Chamberlain',  text: 'Your Highness, the robe of woven gold awaits, set with a thousand rubies from the eastern mines.', x: 200, y: 270, side: 'left' },
+    { speaker: 'Young King',   text: 'How beautiful... I have never seen such things. Gold, rubies, silk — they are all so beautiful!', x: 430, y: 195, side: 'right' },
+    { speaker: 'Chamberlain',  text: 'All this splendour was made for you alone, my lord. A king must shine as the sun itself.', x: 200, y: 270, side: 'left' },
+    { speaker: 'Young King',   text: 'I shall sleep now and dream of the crown I shall wear at dawn. Beauty is all I want.', x: 430, y: 195, side: 'right' },
+  ],
+  // 2 — First Dream: The Weavers
+  [
+    { speaker: 'Weaver',      text: 'We weave the robes of kings, yet our fingers bleed and our backs are bent double by the loom.', x: 200, y: 160, side: 'left' },
+    { speaker: 'Weaver',      text: 'Back and forth the shuttle flies from dawn to midnight. Still our children cry from hunger.', x: 480, y: 160, side: 'right' },
+    { speaker: 'Young King',  text: 'Who are these pale, haggard men? Why do they toil in such terrible darkness and cold?', x: 115, y: 290, side: 'left' },
+    { speaker: 'Old Weaver',  text: 'We are the makers of all beauty, young one. But beauty costs its makers absolutely everything.', x: 480, y: 195, side: 'right' },
+  ],
+  // 3 — Second Dream: The Sea
+  [
+    { speaker: 'Diver',      text: 'Down I plunge into the cold black deep... the sharks circle beneath me and the current pulls hard.', x: 560, y: 215, side: 'right' },
+    { speaker: 'Merchant',   text: 'Bring me the largest pearl! A great king is to be crowned — spare nothing, spare no man!', x: 175, y: 185, side: 'left' },
+    { speaker: 'Diver',      text: 'I have dived a hundred times this season. Each pearl won costs a man his very last breath.', x: 560, y: 265, side: 'right' },
+    { speaker: 'Young King', text: 'The pearl is bought with a man\'s life. Is any beauty truly worth the cost of human suffering?', x: 120, y: 340, side: 'left' },
+  ],
+  // 4 — Third Dream: The Mine
+  [
+    { speaker: 'Slave',      text: 'Strike the stone. Strike it again. The rubies will not come freely from the earth without blood.', x: 250, y: 195, side: 'left' },
+    { speaker: 'Death',      text: 'I am Avarice, companion of kings. These men feed the hunger upon which every crown is built.', x: 700, y: 165, side: 'right' },
+    { speaker: 'Slave',      text: 'Our bones grow weak in this darkness. Our children have never once seen the sunlight above.', x: 490, y: 200, side: 'right' },
+    { speaker: 'Young King', text: 'Enough! I will not wear a robe soaked in the blood and tears of those who have suffered so!', x: 115, y: 340, side: 'left' },
+  ],
+  // 5 — The Awakening: Refusal
+  [
+    { speaker: 'Young King',  text: 'I awoke and understood. I will not wear the robe of gold. I go as a goatherd before God.', x: 430, y: 185, side: 'right' },
+    { speaker: 'Chamberlain', text: 'Your Highness! Where is your robe of gold? You cannot go to your coronation dressed thus!', x: 200, y: 220, side: 'left' },
+    { speaker: 'Young King',  text: 'The robe is woven from the suffering of men. I will not wear the misery of the poor on my back.', x: 430, y: 185, side: 'right' },
+    { speaker: 'Chamberlain', text: 'The people will mock you. The nobles will refuse to kneel. You will be humiliated before all!', x: 200, y: 220, side: 'left' },
+  ],
+  // 6 — The Walk to the Cathedral: Mockery
+  [
+    { speaker: 'Courtier A',  text: 'Ha! Look at the King — dressed like a goatherd on the day of his own coronation! Is he mad?', x: 175, y: 285, side: 'left' },
+    { speaker: 'Courtier B',  text: 'A shepherd-boy plays at being king. He shames us all. He shames the very throne itself!', x: 668, y: 285, side: 'right' },
+    { speaker: 'Young King',  text: 'Through three dreams of suffering I have walked. I shall walk this road of truth unashamed.', x: 430, y: 285, side: 'right' },
+    { speaker: 'Soldier',     text: 'Stand back — he walks to the cathedral alone, with no robe, no sceptre, and no escort of honour.', x: 292, y: 285, side: 'left' },
+  ],
+  // 7 — The Bishop's Confrontation
+  [
+    { speaker: 'Bishop',     text: 'Who art thou? I may not crown one who comes before God dressed in the garb of a common peasant.', x: 200, y: 225, side: 'left' },
+    { speaker: 'Young King', text: 'I heard the cries of the weavers. I saw the divers drown. I know the rubies are made of blood.', x: 500, y: 270, side: 'right' },
+    { speaker: 'Bishop',     text: 'The robbers and the cruel merchants are sinners. But you are a king — these are not your sins!', x: 200, y: 225, side: 'left' },
+    { speaker: 'Young King', text: 'Whose sins are they then? Who wears the crown of gold? Who profits from the suffering of many?', x: 500, y: 270, side: 'right' },
+  ],
+  // 8 — The Transfiguration
+  [
+    { speaker: 'Bishop',     text: 'God has accepted His servant. Look — the sunlight itself clothes him in the purest gold!', x: 215, y: 285, side: 'left' },
+    { speaker: 'Young King', text: 'The true crown is not of beaten gold — it belongs to all who have toiled, and wept, and suffered.', x: 430, y: 270, side: 'right' },
+    { speaker: 'Courtier',   text: 'Kneel! Kneel before him! His face is as the face of an angel. God Himself has crowned this King!', x: 680, y: 330, side: 'right' },
+    { speaker: 'Young King', text: 'Go in peace. Those who made me King shall be remembered. Their suffering shall not be forgotten.', x: 430, y: 270, side: 'right' },
+  ],
+];
+
+/* ══════════════════════════════════════════════════════════════
+   SPEECH BUBBLE ENGINE
+══════════════════════════════════════════════════════════════ */
+function showDialogue(sceneIdx, dIdx) {
+  const d = DIALOGUES[sceneIdx][dIdx];
+  activeBubble = { speaker: d.speaker, text: d.text, x: d.x, y: d.y, side: d.side, progress: 0, alpha: 0, fullLen: d.text.length };
+  bubbleTypeTimer = 0;
+  speakLine(d.speaker, d.text);
+}
+function cycleDialogue() {
+  if (!activeBubble) { showDialogue(currentScene, dialogueIndex); return; }
+  if (activeBubble.progress < activeBubble.fullLen) { activeBubble.progress = activeBubble.fullLen; return; }
+  dialogueIndex = (dialogueIndex + 1) % DIALOGUES[currentScene].length;
+  showDialogue(currentScene, dialogueIndex);
+}
+function updateBubble() {
+  if (!activeBubble) return;
+  activeBubble.alpha = Math.min(1, activeBubble.alpha + 0.06);
+  bubbleTypeTimer++;
+  if (bubbleTypeTimer % 2 === 0 && activeBubble.progress < activeBubble.fullLen) activeBubble.progress++;
+}
+function drawBubble(b) {
+  if (!b || b.alpha <= 0) return;
+  ctx.save(); ctx.globalAlpha = b.alpha;
+  const pad = 14, maxW = 245, lineH = 19;
+  ctx.font = "13px 'IM Fell English',serif";
+  const words = b.text.slice(0, Math.round(b.progress)).split(' ');
+  const lines = []; let line = '';
+  for (const w of words) {
+    const test = line ? line + ' ' + w : w;
+    if (ctx.measureText(test).width > maxW - pad * 2) { lines.push(line); line = w; } else line = test;
+  }
+  if (line) lines.push(line);
+  const bw = maxW, bh = lines.length * lineH + pad * 2 + 22;
+  let bx = b.x - bw / 2, by = b.y - bh - 22;
+  bx = Math.max(6, Math.min(W - bw - 6, bx)); by = Math.max(6, by);
+  ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 16;
+  ctx.fillStyle = 'rgba(6,3,2,0.96)';
+  rrect(ctx, bx, by, bw, bh, 8); ctx.fill(); ctx.shadowBlur = 0;
+  const speakerColors = {
+    'Young King':    P.gold,
+    'Death':         '#cc2020',
+    'Bishop':        '#8888ff',
+    'Merchant':      '#cc8822',
+    'Royal Herald':  '#c04020',
+    'Old Woodcutter':'#8a7060',
+    'Chamberlain':   '#4a8a40',
+    'Courtier':      '#7a6890',
+    'Courtier A':    '#7a6890',
+    'Courtier B':    '#7a6890',
+    'Soldier':       '#5a6878',
+    'Weaver':        '#6a5848',
+    'Old Weaver':    '#8a7060',
+    'Slave':         '#5a4838',
+    'Diver':         '#4060a0',
+  };
+  const bc = speakerColors[b.speaker] || '#7a5a30';
+  ctx.strokeStyle = bc; ctx.lineWidth = 1.4;
+  rrect(ctx, bx, by, bw, bh, 8); ctx.stroke();
+  const tx2 = b.side === 'left' ? bx + 22 : bx + bw - 22;
+  ctx.fillStyle = 'rgba(6,3,2,0.96)';
+  ctx.beginPath(); ctx.moveTo(tx2 - 6, by + bh); ctx.lineTo(tx2 + 6, by + bh); ctx.lineTo(tx2, by + bh + 17); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = bc; ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.moveTo(tx2 - 6, by + bh); ctx.lineTo(tx2, by + bh + 17); ctx.lineTo(tx2 + 6, by + bh); ctx.stroke();
+  ctx.font = "bold 10px 'Playfair Display',serif"; ctx.fillStyle = bc;
+  ctx.fillText(b.speaker.toUpperCase(), bx + pad, by + 15);
+  ctx.strokeStyle = bc + '55'; ctx.lineWidth = 0.7;
+  ctx.beginPath(); ctx.moveTo(bx + pad, by + 20); ctx.lineTo(bx + bw - pad, by + 20); ctx.stroke();
+  ctx.font = "13px 'IM Fell English',serif"; ctx.fillStyle = '#e8d0a0';
+  lines.forEach((l, i) => ctx.fillText(l, bx + pad, by + 24 + pad + i * lineH));
+  if (b.progress < b.fullLen && tick % 40 < 22) {
+    const ll = lines[lines.length - 1] || '';
+    ctx.fillStyle = P.gold;
+    ctx.fillRect(bx + pad + ctx.measureText(ll).width + 2, by + 24 + pad + (lines.length - 1) * lineH - 13, 2, 14);
+  }
+  ctx.restore();
+}
+
+/* ══════════════════════════════════════════════════════════════
+   HELPERS: ROUNDED RECT
+══════════════════════════════════════════════════════════════ */
+function rrect(c, x, y, w, h, r) {
+  c.beginPath();
+  c.moveTo(x + r, y); c.lineTo(x + w - r, y); c.quadraticCurveTo(x + w, y, x + w, y + r);
+  c.lineTo(x + w, y + h - r); c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  c.lineTo(x + r, y + h); c.quadraticCurveTo(x, y + h, x, y + h - r);
+  c.lineTo(x, y + r); c.quadraticCurveTo(x, y, x + r, y); c.closePath();
+}
+
+/* ══════════════════════════════════════════════════════════════
+   SPRITE CLASS
+══════════════════════════════════════════════════════════════ */
+class Sprite {
+  constructor(x, y, cfg) {
+    this.x = x; this.y = y; this.cfg = cfg;
+    this.frame = 0; this.frameTimer = 0;
+    this.facing = cfg.facing || 1;
+    this.state  = cfg.defaultState || 'idle';
+  }
+  update() {
+    this.frameTimer++;
+    const spd = (this.cfg.states[this.state] || {}).speed || 20;
+    if (this.frameTimer >= spd) {
+      const fr = (this.cfg.states[this.state] || {}).frames || 2;
+      this.frame = (this.frame + 1) % fr; this.frameTimer = 0;
+    }
+  }
+  draw(c, alpha) {
+    c.save();
+    if (alpha !== undefined) c.globalAlpha = alpha;
+    c.translate(this.x, this.y); c.scale(this.facing, 1);
+    this.cfg.render(c, this.frame, this.state, tick);
+    c.restore();
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   CHARACTER DRAWING HELPERS
+══════════════════════════════════════════════════════════════ */
+function drawHead(c, skin, expr) {
+  c.fillStyle = skin; c.beginPath(); c.ellipse(0, -36, 10, 13, 0, 0, Math.PI * 2); c.fill();
+  c.beginPath(); c.ellipse(-10, -36, 3, 4, 0, 0, Math.PI * 2); c.fill();
+  c.beginPath(); c.ellipse(10, -36, 3, 4, 0, 0, Math.PI * 2); c.fill();
+  c.fillStyle = '#2a1808';
+  if (expr === 'sleep') {
+    c.strokeStyle = '#2a1808'; c.lineWidth = 1.5;
+    c.beginPath(); c.arc(-3.5, -37, 2, Math.PI, 0); c.stroke();
+    c.beginPath(); c.arc(3.5, -37, 2, Math.PI, 0); c.stroke();
+  } else if (expr === 'wonder') {
+    c.beginPath(); c.ellipse(-3.5, -37, 2.5, 3, 0, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.ellipse(3.5, -37, 2.5, 3, 0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = 'rgba(255,255,255,0.5)';
+    c.beginPath(); c.arc(-2.5, -38, 1, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.arc(4.5, -38, 1, 0, Math.PI * 2); c.fill();
+  } else if (expr === 'resolve') {
+    c.beginPath(); c.ellipse(-3.5, -37, 2, 2.5, 0, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.ellipse(3.5, -37, 2, 2.5, 0, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = skin === '#f0d0a0' ? '#c09060' : '#7a5030'; c.lineWidth = 1.4;
+    c.beginPath(); c.moveTo(-3, -29); c.lineTo(3, -29); c.stroke();
+  } else {
+    c.beginPath(); c.ellipse(-3.5, -37, 2, 2.5, 0, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.ellipse(3.5, -37, 2, 2.5, 0, 0, Math.PI * 2); c.fill();
+  }
+  c.strokeStyle = skin === '#f0d0a0' ? '#c09060' : '#7a5030'; c.lineWidth = 1.2;
+  c.beginPath(); c.arc(0, -31, 3, 0, Math.PI); c.stroke();
+}
+
+function drawHairDark(c) {
+  c.fillStyle = '#2a1808';
+  c.beginPath(); c.ellipse(0, -47, 10, 5, 0, 0, Math.PI * 2); c.fill();
+  c.beginPath(); c.ellipse(-8, -43, 4, 7, 0.4, 0, Math.PI * 2); c.fill();
+  c.beginPath(); c.ellipse(8, -43, 4, 7, -0.4, 0, Math.PI * 2); c.fill();
+}
+
+function drawCrownShape(c, color, glow, t) {
+  c.fillStyle = color; c.fillRect(-12, -52, 24, 9);
+  for (const px of [-9, -5, 0, 5, 9]) {
+    c.beginPath(); c.moveTo(px - 3, -52); c.lineTo(px, -63); c.lineTo(px + 3, -52); c.closePath(); c.fill();
+  }
+  const jc = [['#cc2020', -9], ['#f0c060', 0], ['#2244cc', 9]];
+  for (const [jcol, jx] of jc) {
+    if (glow) {
+      const jg = ctx.createRadialGradient(jx, -48, 0, jx, -48, 6);
+      jg.addColorStop(0, 'rgba(255,240,150,1)'); jg.addColorStop(1, 'rgba(255,200,80,0)');
+      c.fillStyle = jg; c.beginPath(); c.arc(jx, -48, 8, 0, Math.PI * 2); c.fill();
+    }
+    c.fillStyle = glow ? '#fff' : jcol; c.beginPath(); c.arc(jx, -48, 2.5, 0, Math.PI * 2); c.fill();
+  }
+}
+
+/* ── Young King ── */
+function drawYoungKing(c, frame, state, t) {
+  const glow = state === 'glow';
+  const bob  = (state === 'idle' || state === 'glow') ? Math.sin(t * 0.06 + frame * 0.8) * 1.5 : 0;
+  c.translate(0, bob);
+  if (glow) {
+    for (let ring = 3; ring > 0; ring--) {
+      const r  = 44 + ring * 18 + Math.sin(t * 0.08 + ring) * 5;
+      const gr = c.createRadialGradient(0, -30, 5, 0, -30, r);
+      gr.addColorStop(0, `rgba(255,220,80,${0.14 / ring})`); gr.addColorStop(1, 'rgba(0,0,0,0)');
+      c.fillStyle = gr; c.beginPath(); c.arc(0, -30, r, 0, Math.PI * 2); c.fill();
+    }
+    if (tick % 3 === 0) spawnP((Math.random() - 0.5) * 30, -20 - Math.random() * 40, 1, { color: 'rgba(255,220,80,0.9)', r: 1.5, spread: 1.5, rise: 0.8, decay: 0.015 });
+  }
+
+  // goatherd outfit for scene 5+
+  const isGoat = (state === 'goat');
+  const rc   = glow ? '#e8b830' : isGoat ? '#4a3020' : P.robe;
+  const rs   = glow ? '#c89020' : isGoat ? '#3a2010' : P.robe2;
+  const belt = glow ? P.gold2 : isGoat ? P.bark : P.gold3;
+  c.fillStyle = 'rgba(0,0,0,0.22)'; c.beginPath(); c.ellipse(0, 24, 13, 4, 0, 0, Math.PI * 2); c.fill();
+  c.fillStyle = rc;
+  c.beginPath(); c.moveTo(-12, -26); c.lineTo(-16, 6); c.lineTo(16, 6); c.lineTo(12, -26); c.closePath(); c.fill();
+  // collar — seals the neck-body join
+  c.fillStyle = rc; c.fillRect(-7, -29, 14, 6);
+  c.fillStyle = rs;
+  c.beginPath(); c.moveTo(-4, -26); c.lineTo(-6, 6); c.lineTo(0, 6); c.lineTo(2, -26); c.closePath(); c.fill();
+  c.strokeStyle = belt; c.lineWidth = 1;
+  for (let lx = -8; lx <= 8; lx += 8) { c.beginPath(); c.moveTo(lx, -25); c.lineTo(lx - 1, 5); c.stroke(); }
+  c.fillStyle = belt; c.fillRect(-14, -10, 28, 5);
+  if (!isGoat) { c.fillStyle = P.ruby2; c.beginPath(); c.arc(0, -7, 3, 0, Math.PI * 2); c.fill(); }
+  const as = Math.sin(t * 0.04) * 0.08;
+  c.save(); c.translate(-15, -16); c.rotate(-0.2 + as);
+  c.fillStyle = rc; c.beginPath(); c.ellipse(0, 0, 5, 10, 0.15, 0, Math.PI * 2); c.fill();
+  c.fillStyle = P.skin; c.beginPath(); c.ellipse(0, 12, 4, 5, 0, 0, Math.PI * 2); c.fill(); c.restore();
+  c.save(); c.translate(15, -16); c.rotate(0.2 - as);
+  c.fillStyle = rc; c.beginPath(); c.ellipse(0, 0, 5, 10, -0.15, 0, Math.PI * 2); c.fill();
+  c.fillStyle = P.skin; c.beginPath(); c.ellipse(0, 12, 4, 5, 0, 0, Math.PI * 2); c.fill(); c.restore();
+  c.fillStyle = rs;
+  c.beginPath(); c.moveTo(-16, 6); c.lineTo(-18, 24); c.lineTo(18, 24); c.lineTo(16, 6); c.closePath(); c.fill();
+  c.fillStyle = '#1a0e06'; c.fillRect(-10, 20, 8, 16); c.fillRect(2, 20, 8, 16);
+  c.fillStyle = '#0d0805';
+  c.beginPath(); c.ellipse(-7, 37, 7, 3, 0, 0, Math.PI * 2); c.fill();
+  c.beginPath(); c.ellipse(7, 37, 7, 3, 0, 0, Math.PI * 2); c.fill();
+  // neck — bridges head (bottom ~y:-23) down to body collar (y:-26)
+  c.fillStyle = P.skin; c.fillRect(-4, -28, 8, 9);
+  drawHead(c, P.skin, glow ? 'wonder' : isGoat ? 'resolve' : 'idle');
+  drawHairDark(c);
+  if (!isGoat) drawCrownShape(c, glow ? P.gold2 : P.gold3, glow, t);
+  else {
+    // simple headband for goatherd
+    c.fillStyle = P.bark; c.fillRect(-11, -48, 22, 4);
+  }
+}
+
+/* ── Weaver ── */
+function drawWeaver(c, frame, state, t) {
+  const bob = Math.sin(t * 0.14 + frame * 0.9) * 2.5;
+  const a   = Math.sin(t * 0.18 + frame) * 0.6;
+  c.translate(0, bob);
+  c.fillStyle = '#4a3020'; c.beginPath(); c.rect(-8, -14, 16, 18); c.fill();
+  c.fillStyle = '#3a2010'; c.beginPath(); c.rect(-6, -10, 5, 14); c.fill();
+  c.save(); c.translate(-11, -6); c.rotate(a - 0.2);
+  c.fillStyle = P.skin2; c.beginPath(); c.rect(-3, 0, 5, 14); c.fill();
+  c.beginPath(); c.ellipse(0, 15, 4, 3, 0, 0, Math.PI * 2); c.fill(); c.restore();
+  c.save(); c.translate(11, -6); c.rotate(-a + 0.2);
+  c.fillStyle = P.skin2; c.beginPath(); c.rect(-2, 0, 5, 14); c.fill();
+  c.beginPath(); c.ellipse(0, 15, 4, 3, 0, 0, Math.PI * 2); c.fill(); c.restore();
+  c.fillStyle = '#2a1808'; c.beginPath(); c.rect(-8, 4, 16, 12); c.fill();
+  c.fillStyle = P.skin2; c.beginPath(); c.ellipse(0, -22, 7, 9, 0, 0, Math.PI * 2); c.fill();
+  c.fillStyle = '#2a1808';
+  c.beginPath(); c.arc(-2.5, -23, 1.2, 0, Math.PI * 2); c.fill();
+  c.beginPath(); c.arc(2.5, -23, 1.2, 0, Math.PI * 2); c.fill();
+  c.strokeStyle = '#7a5030'; c.lineWidth = 1; c.beginPath(); c.moveTo(-3, -19); c.lineTo(3, -19); c.stroke();
+  c.fillStyle = '#4a3020'; c.beginPath(); c.ellipse(0, -31, 7, 5, 0, 0, Math.PI * 2); c.fill();
+}
+
+/* ── Slave ── */
+function makeSlaveRender(skin, cloth) {
+  return function(c, frame, state, t) {
+    const wb = state === 'work' ? Math.sin(t * 0.14 + frame * 1.6) * 3 : 0;
+    c.translate(0, wb);
+    c.fillStyle = skin; c.beginPath(); c.rect(-7, -14, 14, 16); c.fill();
+    c.fillStyle = cloth; c.beginPath(); c.rect(-8, -1, 16, 9); c.fill();
+    const a2 = state === 'work' ? Math.sin(t * 0.16 + frame) * 0.9 : 0;
+    c.save(); c.translate(-10, -8); c.rotate(a2 - 0.4);
+    c.fillStyle = skin; c.beginPath(); c.rect(-3, 0, 5, 13); c.fill();
+    c.beginPath(); c.ellipse(0, 14, 4, 3, 0, 0, Math.PI * 2); c.fill(); c.restore();
+    c.save(); c.translate(10, -8); c.rotate(-a2 + 0.4);
+    c.fillStyle = skin; c.beginPath(); c.rect(-2, 0, 5, 13); c.fill();
+    c.beginPath(); c.ellipse(0, 14, 4, 3, 0, 0, Math.PI * 2); c.fill(); c.restore();
+    const ls = state === 'work' ? Math.sin(t * 0.14) * 2 : 0;
+    c.fillStyle = skin; c.beginPath(); c.rect(-7, 8, 6, 15 + ls); c.fill(); c.beginPath(); c.rect(1, 8, 6, 15 - ls); c.fill();
+    c.beginPath(); c.ellipse(0, -22, 6, 8, 0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#1a0e06';
+    c.beginPath(); c.arc(-2, -22, 1.2, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.arc(2, -22, 1.2, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = '#7a5030'; c.lineWidth = 1; c.beginPath(); c.moveTo(-3, -18); c.lineTo(3, -18); c.stroke();
+    c.fillStyle = '#1a0e06'; c.beginPath(); c.ellipse(0, -30, 7, 5, 0, 0, Math.PI * 2); c.fill();
+  };
+}
+
+/* ── Bishop ── */
+function drawBishopAt(c, x, y, t) {
+  c.save(); c.translate(x, y + Math.sin(t * 0.04));
+  c.fillStyle = '#2a1848'; c.beginPath(); c.moveTo(-14, -26); c.lineTo(-18, 26); c.lineTo(18, 26); c.lineTo(14, -26); c.closePath(); c.fill();
+  c.fillStyle = '#3a2860'; c.beginPath(); c.rect(-6, -24, 12, 50); c.fill();
+  c.strokeStyle = P.gold; c.lineWidth = 2;
+  c.beginPath(); c.moveTo(0, -20); c.lineTo(0, -6); c.stroke();
+  c.beginPath(); c.moveTo(-6, -14); c.lineTo(6, -14); c.stroke();
+  c.fillStyle = '#2a1848';
+  c.beginPath(); c.ellipse(-16, -12, 5, 10, 0.2, 0, Math.PI * 2); c.fill();
+  c.beginPath(); c.ellipse(16, -12, 5, 10, -0.2, 0, Math.PI * 2); c.fill();
+  c.fillStyle = P.skin2;
+  c.beginPath(); c.ellipse(-16, 0, 4, 5, 0, 0, Math.PI * 2); c.fill();
+  c.beginPath(); c.ellipse(16, 0, 4, 5, 0, 0, Math.PI * 2); c.fill();
+  c.beginPath(); c.ellipse(0, -34, 8, 10, 0, 0, Math.PI * 2); c.fill();
+  c.fillStyle = '#2a1808';
+  c.beginPath(); c.arc(-3, -35, 1.5, 0, Math.PI * 2); c.fill();
+  c.beginPath(); c.arc(3, -35, 1.5, 0, Math.PI * 2); c.fill();
+  c.fillStyle = '#f0ede8'; c.beginPath(); c.moveTo(-8, -44); c.lineTo(-6, -63); c.lineTo(0, -66); c.lineTo(6, -63); c.lineTo(8, -44); c.closePath(); c.fill();
+  c.strokeStyle = P.gold; c.lineWidth = 1; c.beginPath(); c.moveTo(0, -44); c.lineTo(0, -64); c.stroke();
+  c.restore();
+}
+
+/* ── Chamberlain ── */
+function drawChamberlainAt(c, x, y, t) {
+  c.save(); c.translate(x, y + Math.sin(t * 0.04) * 1.2);
+  c.fillStyle = '#1a3a18'; c.beginPath(); c.moveTo(-12, -24); c.lineTo(-15, 24); c.lineTo(15, 24); c.lineTo(12, -24); c.closePath(); c.fill();
+  c.fillStyle = '#2a5a28'; c.beginPath(); c.rect(-5, -22, 10, 46); c.fill();
+  c.fillStyle = P.gold3; c.fillRect(-13, -8, 26, 4);
+  c.fillStyle = '#1a3a18';
+  c.beginPath(); c.ellipse(-14, -12, 4, 9, 0.1, 0, Math.PI * 2); c.fill();
+  c.beginPath(); c.ellipse(14, -12, 4, 9, -0.1, 0, Math.PI * 2); c.fill();
+  c.fillStyle = P.skin2;
+  c.beginPath(); c.ellipse(-14, 0, 3, 4, 0, 0, Math.PI * 2); c.fill();
+  c.beginPath(); c.ellipse(14, 0, 3, 4, 0, 0, Math.PI * 2); c.fill();
+  c.fillStyle = '#e8dfc8'; c.beginPath(); c.rect(8, 4, 14, 16); c.fill();
+  c.fillStyle = P.skin2; c.beginPath(); c.ellipse(0, -32, 7, 9, 0, 0, Math.PI * 2); c.fill();
+  c.fillStyle = '#2a1808';
+  c.beginPath(); c.arc(-2.5, -33, 1.3, 0, Math.PI * 2); c.fill();
+  c.beginPath(); c.arc(2.5, -33, 1.3, 0, Math.PI * 2); c.fill();
+  c.fillStyle = '#5a4020';
+  c.beginPath(); c.ellipse(-3, -28, 3, 1.5, 0.2, 0, Math.PI * 2); c.fill();
+  c.beginPath(); c.ellipse(3, -28, 3, 1.5, -0.2, 0, Math.PI * 2); c.fill();
+  c.fillStyle = '#1a3a18'; c.fillRect(-9, -42, 18, 6); c.beginPath(); c.rect(-6, -50, 12, 10); c.fill();
+  c.strokeStyle = P.gold3; c.lineWidth = 1; c.strokeRect(-9, -42, 18, 6);
+  c.restore();
+}
+
+/* ── Death / Avarice ── */
+function drawDeathAt(c, x, y, t) {
+  c.save(); c.translate(x, y + Math.sin(t * 0.04) * 4);
+  c.fillStyle = 'rgba(12,4,4,0.97)'; c.beginPath(); c.moveTo(-18, -70); c.lineTo(-28, 18); c.lineTo(28, 18); c.lineTo(18, -70); c.closePath(); c.fill();
+  c.fillStyle = '#e8dfc8'; c.beginPath(); c.ellipse(0, -82, 11, 14, 0, 0, Math.PI * 2); c.fill();
+  c.fillStyle = 'rgba(0,0,0,0.85)';
+  c.beginPath(); c.ellipse(-4, -84, 3, 4, 0, 0, Math.PI * 2); c.fill();
+  c.beginPath(); c.ellipse(4, -84, 3, 4, 0, 0, Math.PI * 2); c.fill();
+  c.fillStyle = '#c8bfa8'; for (let i = -4; i <= 4; i += 2) c.fillRect(i, -75, 1.5, 4);
+  const eg = c.createRadialGradient(-4, -84, 0, -4, -84, 9);
+  eg.addColorStop(0, 'rgba(200,30,30,0.9)'); eg.addColorStop(1, 'rgba(0,0,0,0)');
+  c.fillStyle = eg; c.beginPath(); c.arc(-4, -84, 9, 0, Math.PI * 2); c.fill();
+  const eg2 = c.createRadialGradient(4, -84, 0, 4, -84, 9);
+  eg2.addColorStop(0, 'rgba(200,30,30,0.9)'); eg2.addColorStop(1, 'rgba(0,0,0,0)');
+  c.fillStyle = eg2; c.beginPath(); c.arc(4, -84, 9, 0, Math.PI * 2); c.fill();
+  c.strokeStyle = '#c8bfa8'; c.lineWidth = 2;
+  const ha = Math.sin(t * 0.05) * 0.3;
+  c.save(); c.translate(-17, -50); c.rotate(ha); c.beginPath(); c.moveTo(0, 0); c.lineTo(-18, 15); c.stroke();
+  c.beginPath(); c.arc(-18, 17, 3, 0, Math.PI * 2); c.fillStyle = '#c8bfa8'; c.fill(); c.restore();
+  c.save(); c.translate(17, -50); c.rotate(-ha); c.beginPath(); c.moveTo(0, 0); c.lineTo(18, 15); c.stroke();
+  c.beginPath(); c.arc(18, 17, 3, 0, Math.PI * 2); c.fillStyle = '#c8bfa8'; c.fill(); c.restore();
+  c.restore();
+}
+
+/* ── Courtier (mocking figure) ── */
+function drawCourtierAt(c, x, y, t, facing, mockAnim) {
+  c.save(); c.translate(x, y + Math.sin(t * 0.06) * 1.5);
+  c.scale(facing, 1);
+  const laugh = mockAnim ? Math.sin(t * 0.2) * 4 : 0;
+  c.fillStyle = '#2a1a40';
+  c.beginPath(); c.moveTo(-11, -22 + laugh * 0.3); c.lineTo(-14, 22); c.lineTo(14, 22); c.lineTo(11, -22 + laugh * 0.3); c.closePath(); c.fill();
+  c.fillStyle = '#3a2a58'; c.beginPath(); c.rect(-4, -20, 8, 42); c.fill();
+  c.fillStyle = P.gold4; c.fillRect(-12, -8, 24, 3);
+  c.fillStyle = '#2a1a40';
+  c.beginPath(); c.ellipse(-13, -10, 4, 9, 0.1, 0, Math.PI * 2); c.fill();
+  c.beginPath(); c.ellipse(13, -10, 4, 9, -0.1, 0, Math.PI * 2); c.fill();
+  c.fillStyle = P.skin2;
+  c.beginPath(); c.ellipse(-13, 2, 3, 4, 0, 0, Math.PI * 2); c.fill();
+  c.beginPath(); c.ellipse(13, 2, 3, 4, 0, 0, Math.PI * 2); c.fill();
+  // pointing arm
+  c.save(); c.translate(12, -8); c.rotate(mockAnim ? -0.6 + Math.sin(t * 0.15) * 0.2 : -0.3);
+  c.fillStyle = P.skin2; c.beginPath(); c.rect(-2, 0, 4, 14); c.fill();
+  c.beginPath(); c.ellipse(0, 15, 3, 3, 0, 0, Math.PI * 2); c.fill(); c.restore();
+  c.fillStyle = P.skin2; c.beginPath(); c.ellipse(0, -30, 7, 9, 0, 0, Math.PI * 2); c.fill();
+  c.fillStyle = '#2a1808';
+  c.beginPath(); c.arc(-3, -31, 1.3, 0, Math.PI * 2); c.fill();
+  c.beginPath(); c.arc(3, -31, 1.3, 0, Math.PI * 2); c.fill();
+  // laughing mouth
+  if (mockAnim) {
+    c.strokeStyle = '#3a1808'; c.lineWidth = 1.4;
+    c.beginPath(); c.arc(0, -27, 3.5, 0, Math.PI); c.stroke();
+    c.fillStyle = '#1a0808';
+    c.beginPath(); c.arc(0, -26, 2.5, 0, Math.PI); c.fill();
+  } else {
+    c.strokeStyle = '#5a3020'; c.lineWidth = 1.2;
+    c.beginPath(); c.moveTo(-3, -27); c.lineTo(3, -27); c.stroke();
+  }
+  // hat with feather
+  c.fillStyle = '#1a1030'; c.beginPath(); c.ellipse(0, -40, 9, 4, 0, 0, Math.PI * 2); c.fill();
+  c.fillRect(-8, -46, 16, 8);
+  c.fillStyle = '#b02020'; c.beginPath(); c.moveTo(8, -46); c.quadraticCurveTo(18, -58, 12, -68); c.quadraticCurveTo(7, -56, 8, -46); c.fill();
+  c.restore();
+}
+
+/* ── Herald / Woodcutter ── */
+function drawHeraldAt(c, x, y, t) {
+  c.save(); c.translate(x, y + Math.sin(t * 0.04) * 1.2);
+  c.fillStyle = '#3a1010';
+  c.beginPath(); c.moveTo(-12, -24); c.lineTo(-15, 26); c.lineTo(15, 26); c.lineTo(12, -24); c.closePath(); c.fill();
+  c.fillStyle = '#5a1818'; c.beginPath(); c.rect(-4, -22, 8, 48); c.fill();
+  c.fillStyle = P.gold; c.fillRect(-13, -6, 26, 4);
+  c.fillStyle = '#3a1010';
+  c.beginPath(); c.ellipse(-13, -12, 4, 9, 0.1, 0, Math.PI * 2); c.fill();
+  c.beginPath(); c.ellipse(13, -12, 4, 9, -0.1, 0, Math.PI * 2); c.fill();
+  c.fillStyle = P.skin2;
+  c.beginPath(); c.ellipse(-13, 0, 3, 4, 0, 0, Math.PI * 2); c.fill();
+  c.beginPath(); c.ellipse(13, 0, 3, 4, 0, 0, Math.PI * 2); c.fill();
+  // scroll/trumpet
+  c.save(); c.translate(-12, -2); c.rotate(-0.4);
+  c.fillStyle = P.gold3; c.fillRect(-2, 0, 5, 20);
+  c.restore();
+  c.fillStyle = P.skin2; c.beginPath(); c.ellipse(0, -32, 7, 9, 0, 0, Math.PI * 2); c.fill();
+  c.fillStyle = '#2a1808';
+  c.beginPath(); c.arc(-2.5, -33, 1.3, 0, Math.PI * 2); c.fill();
+  c.beginPath(); c.arc(2.5, -33, 1.3, 0, Math.PI * 2); c.fill();
+  c.fillStyle = '#3a1010'; c.fillRect(-9, -42, 18, 6); c.beginPath(); c.rect(-6, -50, 12, 10); c.fill();
+  c.strokeStyle = P.gold; c.lineWidth = 1; c.strokeRect(-9, -42, 18, 6);
+  c.restore();
+}
+
+/* ══════════════════════════════════════════════════════════════
+   ENVIRONMENT HELPERS
+══════════════════════════════════════════════════════════════ */
+function drawStars(t) {
+  const positions = [[50,25],[120,18],[200,40],[310,14],[420,30],[580,22],[680,38],[760,50],[90,70],[650,65],[740,20],[160,55],[500,45],[350,12],[470,60],[800,35],[280,55],[430,8]];
+  positions.forEach(([sx, sy], i) => {
+    const tw = 0.35 + Math.abs(Math.sin(t * 0.04 + i * 0.7)) * 0.65;
+    ctx.globalAlpha = tw; ctx.fillStyle = 'rgba(255,255,220,0.95)';
+    ctx.beginPath(); ctx.arc(sx, sy, 1.2, 0, Math.PI * 2); ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+}
+function drawMoon(t) {
+  const mg = ctx.createRadialGradient(660, 65, 0, 660, 65, 40);
+  mg.addColorStop(0, 'rgba(220,210,180,0.9)'); mg.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = mg; ctx.beginPath(); ctx.arc(660, 65, 40, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = 'rgba(220,210,180,0.95)'; ctx.beginPath(); ctx.arc(660, 65, 22, 0, Math.PI * 2); ctx.fill();
+}
+function nightBg(t) {
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#020408'); g.addColorStop(0.6, '#0a0e18'); g.addColorStop(1, '#100a06');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  drawStars(t); drawMoon(t);
+}
+function vignette(strength = 0.82) {
+  for (const [vx, vy] of [[0, 0], [W, 0], [0, H], [W, H]]) {
+    const vg = ctx.createRadialGradient(vx, vy, 30, vx, vy, 500);
+    vg.addColorStop(0, `rgba(0,0,0,${strength})`); vg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+  }
+}
+function drawLoom(x, y, t) {
+  ctx.save(); ctx.translate(x, y);
+  ctx.strokeStyle = P.bark; ctx.lineWidth = 4; ctx.strokeRect(-34, -44, 68, 62);
+  ctx.lineWidth = 2; ctx.strokeRect(-28, -38, 56, 50);
+  const tc = ['#d4a843', '#c89030', '#8b1a1a', '#f0ede8', '#1a4a8b', '#a07830'];
+  for (let i = 0; i < 14; i++) {
+    const wave = Math.sin(t * 0.08 + i * 0.6) * 1.5;
+    ctx.strokeStyle = tc[i % tc.length]; ctx.lineWidth = 0.9;
+    ctx.beginPath(); ctx.moveTo(-24 + i * 3.6, -36 + wave); ctx.lineTo(-23 + i * 3.6, 10 + wave); ctx.stroke();
+  }
+  const sx = Math.sin(t * 0.1) * 22;
+  ctx.fillStyle = P.bark2; ctx.beginPath(); ctx.moveTo(-8 + sx, -4); ctx.lineTo(8 + sx, -4); ctx.lineTo(7 + sx, 0); ctx.lineTo(-7 + sx, 0); ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+function drawTorch(x, y, t) {
+  ctx.fillStyle = P.bark; ctx.fillRect(x - 2, y, 4, 20);
+  const fl = Math.sin(t * 0.22) * 4;
+  for (let l = 2; l > 0; l--) {
+    const fg = ctx.createRadialGradient(x, y - 4, 0, x, y - 4, 14 + fl + l * 4);
+    fg.addColorStop(0, `rgba(255,200,60,${0.9 / l})`); fg.addColorStop(0.5, `rgba(255,100,20,${0.5 / l})`); fg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = fg; ctx.beginPath(); ctx.ellipse(x, y - 4, 8 + fl * 0.3, 14 + fl, 0, 0, Math.PI * 2); ctx.fill();
+  }
+  if (tick % 4 === 0) spawnP(x, y - 12, 1, { color: `rgba(255,${160 + Math.random() * 80 | 0},20,0.7)`, r: 1, spread: 1.2, rise: 1.2, decay: 0.022 });
+}
+function gemVein(x, y, color, t) {
+  ctx.save(); ctx.translate(x, y);
+  const s = 0.7 + Math.sin(t * 0.14) * 0.3; ctx.scale(s, s);
+  ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(0, -10); ctx.lineTo(7, 0); ctx.lineTo(0, 10); ctx.lineTo(-7, 0); ctx.closePath(); ctx.fill();
+  const gg = ctx.createRadialGradient(0, 0, 0, 0, 0, 14);
+  gg.addColorStop(0, color + 'a0'); gg.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 0.8; ctx.stroke();
+  ctx.restore();
+}
+function drawPearl(x, y, t) {
+  ctx.save(); ctx.translate(x, y);
+  const gl = 0.5 + Math.sin(t * 0.08) * 0.35;
+  const pg = ctx.createRadialGradient(-3, -3, 1, 0, 0, 12);
+  pg.addColorStop(0, `rgba(255,255,255,${0.95 * gl})`); pg.addColorStop(0.5, `rgba(230,220,210,${0.8 * gl})`); pg.addColorStop(1, `rgba(180,160,140,${0.5 * gl})`);
+  ctx.beginPath(); ctx.arc(0, 0, 11, 0, Math.PI * 2); ctx.fillStyle = pg; ctx.fill();
+  ctx.strokeStyle = `rgba(255,255,255,${0.3 * gl})`; ctx.lineWidth = 1; ctx.stroke();
+  ctx.restore();
+}
+
+/* ══════════════════════════════════════════════════════════════
+   SPRITE INSTANCES
+══════════════════════════════════════════════════════════════ */
+const king = new Sprite(430, 360, {
+  defaultState: 'idle', facing: 1,
+  states: { idle: { frames: 4, speed: 20 }, sleep: { frames: 2, speed: 35 }, glow: { frames: 4, speed: 12 }, goat: { frames: 4, speed: 20 } },
+  render: drawYoungKing
+});
+const weaver1 = new Sprite(175, 345, { defaultState: 'work', facing: 1, states: { work: { frames: 4, speed: 14 } }, render: drawWeaver });
+const weaver2 = new Sprite(430, 340, { defaultState: 'work', facing: -1, states: { work: { frames: 4, speed: 14 } }, render: drawWeaver });
+const weaver3 = new Sprite(685, 348, { defaultState: 'work', facing: 1, states: { work: { frames: 4, speed: 14 } }, render: drawWeaver });
+const slave1  = new Sprite(210, 372, { defaultState: 'work', facing: 1, states: { work: { frames: 4, speed: 16 } }, render: makeSlaveRender('#3a2010', '#6a5040') });
+const slave2  = new Sprite(470, 368, { defaultState: 'work', facing: -1, states: { work: { frames: 4, speed: 14 } }, render: makeSlaveRender('#4a2a14', '#7a5a44') });
+const slave3  = new Sprite(660, 376, { defaultState: 'work', facing: 1, states: { work: { frames: 4, speed: 18 } }, render: makeSlaveRender('#2a1808', '#584838') });
+
+/* ══════════════════════════════════════════════════════════════
+   SCENE RENDERERS  (9 total)
+══════════════════════════════════════════════════════════════ */
+
+/* ── 0: Prologue — The Hidden Heir ── */
+function renderPrologue(t) {
+  // Countryside at dusk
+  const bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, '#0a0810'); bg.addColorStop(0.4, '#1a1020'); bg.addColorStop(0.7, '#2a1a10'); bg.addColorStop(1, '#0e0a06');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  drawStars(t); drawMoon(t);
+  // distant castle silhouette
+  ctx.fillStyle = '#0d0a0e';
+  ctx.beginPath(); ctx.rect(560, 100, 200, H); ctx.fill();
+  ctx.fillStyle = '#100c12';
+  for (const [tx, th] of [[570, 80], [620, 50], [660, 65], [720, 45], [740, 70]]) {
+    ctx.beginPath(); ctx.rect(tx, th, 30, H - th); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(tx, th); ctx.lineTo(tx + 15, th - 18); ctx.lineTo(tx + 30, th); ctx.fill();
+    // battlements
+    for (let bx = tx; bx < tx + 30; bx += 8) ctx.fillRect(bx, th - 8, 5, 8);
+  }
+  // flag glow on tower
+  const fg = ctx.createRadialGradient(700, 90, 0, 700, 90, 35);
+  fg.addColorStop(0, 'rgba(212,168,67,0.18)'); fg.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = fg; ctx.fillRect(0, 0, W, H);
+  // hills
+  ctx.fillStyle = '#14100a';
+  ctx.beginPath(); ctx.moveTo(0, 300); ctx.quadraticCurveTo(200, 220, 400, 280); ctx.quadraticCurveTo(560, 330, W, 270); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.fill();
+  ctx.fillStyle = '#100c08';
+  ctx.beginPath(); ctx.moveTo(0, H); ctx.quadraticCurveTo(250, 350, 550, 370); ctx.lineTo(W, 360); ctx.lineTo(W, H); ctx.fill();
+  // road
+  ctx.strokeStyle = '#2a1e10'; ctx.lineWidth = 22;
+  ctx.beginPath(); ctx.moveTo(W * 0.35, H); ctx.quadraticCurveTo(W * 0.45, 340, W * 0.52, 200); ctx.stroke();
+  // herald and young shepherd figure
+  drawHeraldAt(ctx, 640, 388, t);
+  // old woodcutter (left side) — uses same base figure, darker garb via ctx manipulation
+  ctx.save(); ctx.translate(195, 392);
+  ctx.fillStyle = '#2a1808'; ctx.beginPath(); ctx.moveTo(-11, -22); ctx.lineTo(-14, 24); ctx.lineTo(14, 24); ctx.lineTo(11, -22); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#3a2210'; ctx.beginPath(); ctx.rect(-4, -20, 8, 44); ctx.fill();
+  ctx.fillStyle = '#1a1008'; ctx.beginPath(); ctx.ellipse(-12, -10, 4, 9, 0.1, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(12, -10, 4, 9, -0.1, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = P.skin2; ctx.beginPath(); ctx.ellipse(-12, 2, 3, 4, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(12, 2, 3, 4, 0, 0, Math.PI * 2); ctx.fill();
+  // walking staff
+  ctx.save(); ctx.translate(-11, -2); ctx.rotate(-0.15);
+  ctx.fillStyle = '#4a2c10'; ctx.fillRect(-2, 0, 4, 34); ctx.restore();
+  ctx.fillStyle = P.skin2; ctx.beginPath(); ctx.ellipse(0, -30, 7, 9, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#2a1808'; ctx.beginPath(); ctx.arc(-2.5, -31, 1.3, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.arc(2.5, -31, 1.3, 0, Math.PI * 2); ctx.fill();
+  // white beard
+  ctx.fillStyle = '#d0c8b8'; ctx.beginPath(); ctx.moveTo(-5, -24); ctx.lineTo(-7, -16); ctx.lineTo(0, -13); ctx.lineTo(7, -16); ctx.lineTo(5, -24); ctx.closePath(); ctx.fill();
+  // grey hood
+  ctx.fillStyle = '#4a4038'; ctx.fillRect(-9, -42, 18, 6); ctx.beginPath(); ctx.ellipse(0, -40, 9, 4, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+  // goatherd king (simple)
+  ctx.save(); ctx.translate(310, 390);
+  king.state = 'idle'; king.cfg.render(ctx, king.frame, 'idle', t);
+  ctx.restore();
+  // moonlight text on road
+  const moonRay = ctx.createLinearGradient(300, 200, 400, H);
+  moonRay.addColorStop(0, 'rgba(200,210,240,0.07)'); moonRay.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = moonRay;
+  ctx.beginPath(); ctx.moveTo(320, 200); ctx.lineTo(380, 200); ctx.lineTo(440, H); ctx.lineTo(260, H); ctx.closePath(); ctx.fill();
+  tickParticles(); vignette(0.75);
+}
+
+/* ── 1: Palace — Obsession with Beauty ── */
+function renderPalace(t) {
+  nightBg(t);
+  ctx.fillStyle = '#1c1208'; ctx.fillRect(0, 200, W, H - 200);
+  // floor grid
+  ctx.strokeStyle = 'rgba(50,32,14,0.4)'; ctx.lineWidth = 1;
+  for (let fx = 0; fx < W; fx += 80) { ctx.beginPath(); ctx.moveTo(fx, 240); ctx.lineTo(fx, H); ctx.stroke(); }
+  for (let fy = 240; fy < H; fy += 60) { ctx.beginPath(); ctx.moveTo(0, fy); ctx.lineTo(W, fy); ctx.stroke(); }
+  // arched window
+  ctx.fillStyle = '#02040a'; ctx.beginPath(); ctx.arc(430, 125, 80, Math.PI, 0, false); ctx.rect(350, 125, 160, 60); ctx.fill();
+  // moonlight shaft
+  const ms = ctx.createLinearGradient(430, 125, 430, 430);
+  ms.addColorStop(0, 'rgba(170,180,215,0.14)'); ms.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = ms;
+  ctx.beginPath(); ctx.moveTo(360, 125); ctx.lineTo(500, 125); ctx.lineTo(545, 430); ctx.lineTo(315, 430); ctx.closePath(); ctx.fill();
+  // window mullions
+  ctx.strokeStyle = 'rgba(70,50,24,0.85)'; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(430, 55); ctx.lineTo(430, 185); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(360, 148); ctx.lineTo(500, 148); ctx.stroke();
+  // bed
+  ctx.fillStyle = '#2a1810'; ctx.fillRect(280, 280, 260, 130);
+  ctx.fillStyle = '#1a0e08'; ctx.fillRect(268, 268, 20, 150); ctx.fillRect(528, 268, 20, 150);
+  ctx.fillStyle = P.robe; ctx.fillRect(280, 268, 260, 24);
+  ctx.fillStyle = P.robe2; ctx.fillRect(286, 274, 248, 12);
+  ctx.fillStyle = P.gold3;
+  for (let gx = 290; gx < 530; gx += 18) ctx.fillRect(gx, 270, 8, 3);
+  // pillow
+  ctx.fillStyle = '#e8dfc8'; ctx.beginPath(); ctx.ellipse(430, 292, 55, 18, 0, 0, Math.PI * 2); ctx.fill();
+  // bedspread gems
+  for (const [gx, gy, gc] of [[310, 320, P.ruby], [430, 330, P.gold], [550, 315, P.ruby2]]) gemVein(gx, gy, gc, t);
+  // robe on stand
+  ctx.fillStyle = P.gold; ctx.fillRect(678, 180, 4, 140);
+  ctx.fillStyle = P.gold3; ctx.beginPath(); ctx.moveTo(650, 180); ctx.lineTo(710, 180); ctx.stroke();
+  ctx.strokeStyle = P.gold3; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(676, 180); ctx.lineTo(676, 185); ctx.stroke();
+  ctx.fillStyle = P.robe; ctx.beginPath(); ctx.moveTo(640, 185); ctx.lineTo(718, 185); ctx.lineTo(726, 340); ctx.lineTo(632, 340); ctx.closePath(); ctx.fill();
+  // golden shimmer on robe
+  const rsh = ctx.createLinearGradient(640, 185, 718, 340);
+  rsh.addColorStop(0, `rgba(212,168,67,${0.1 + Math.sin(t * 0.04) * 0.06})`); rsh.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = rsh; ctx.beginPath(); ctx.moveTo(640, 185); ctx.lineTo(718, 185); ctx.lineTo(726, 340); ctx.lineTo(632, 340); ctx.closePath(); ctx.fill();
+  // young king standing beside the bed, gazing at his treasures
+  king.state = 'idle'; king.x = 430; king.y = 278; king.update(); king.draw(ctx);
+  drawChamberlainAt(ctx, 182, 390, t);
+  tickParticles(); vignette();
+}
+
+/* ── 2: First Dream — The Weavers ── */
+function renderWeaversDream(t) {
+  const bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, '#080604'); bg.addColorStop(0.5, '#100a06'); bg.addColorStop(1, '#180e08');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  // attic rafters
+  for (let i = 0; i < 8; i++) {
+    ctx.fillStyle = `rgba(30,18,8,${0.7 + i * 0.04})`;
+    ctx.beginPath(); ctx.moveTo(i * 120 - 20, 0); ctx.lineTo(i * 120 + 30, H); ctx.lineTo(i * 120 + 60, H); ctx.lineTo(i * 120 + 10, 0); ctx.closePath(); ctx.fill();
+  }
+  // cobwebs
+  for (const [cwx, cwy, r] of [[42, 0, 58], [818, 0, 58], [200, 0, 40]]) {
+    ctx.save(); ctx.translate(cwx, cwy); ctx.strokeStyle = 'rgba(180,170,160,0.22)'; ctx.lineWidth = 0.6;
+    for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); ctx.stroke(); }
+    for (let ring = 1; ring <= 3; ring++) {
+      ctx.beginPath();
+      for (let i = 0; i <= 6; i++) { const a = i / 6 * Math.PI * 2, rr = ring * (r / 3) + Math.sin(t * 0.02 + i) * 2; i === 0 ? ctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr) : ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  // dust motes
+  for (let d = 0; d < 18; d++) {
+    const dx = (d * 55 + t * 0.25) % W;
+    const dy = (d * 43 + Math.sin(t * 0.02 + d) * 15) % H;
+    ctx.fillStyle = `rgba(200,180,140,${0.2 + Math.sin(t * 0.05 + d) * 0.1})`;
+    ctx.beginPath(); ctx.arc(dx, dy, 0.9, 0, Math.PI * 2); ctx.fill();
+  }
+  // single candle
+  ctx.fillStyle = P.bark; ctx.fillRect(419, 358, 4, 28);
+  const cg = ctx.createRadialGradient(421, 354, 0, 421, 354, 50);
+  cg.addColorStop(0, `rgba(255,200,60,${0.18 + Math.sin(t * 0.1) * 0.05})`); cg.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = cg; ctx.fillRect(0, 0, W, H);
+  const cf = ctx.createRadialGradient(421, 350, 0, 421, 350, 8);
+  cf.addColorStop(0, 'rgba(255,230,100,1)'); cf.addColorStop(1, 'rgba(255,100,20,0)');
+  ctx.fillStyle = cf; ctx.beginPath(); ctx.ellipse(421, 350, 4, 8, Math.sin(t * 0.2) * 0.2, 0, Math.PI * 2); ctx.fill();
+  drawLoom(175, 320, t); drawLoom(430, 316, t); drawLoom(685, 322, t);
+  // ambient warm glow from window high up
+  const lg = ctx.createRadialGradient(430, 60, 0, 430, 60, 320);
+  lg.addColorStop(0, 'rgba(180,140,60,0.08)'); lg.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = lg; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#100a06'; ctx.fillRect(0, 380, W, H - 380);
+  ctx.strokeStyle = 'rgba(38,22,8,0.5)'; ctx.lineWidth = 1;
+  for (let fx = 0; fx < W; fx += 60) { ctx.beginPath(); ctx.moveTo(fx, 380); ctx.lineTo(fx + 20, H); ctx.stroke(); }
+  weaver1.update(); weaver1.draw(ctx);
+  weaver2.update(); weaver2.draw(ctx);
+  weaver3.update(); weaver3.draw(ctx);
+  // blood droplets on floor
+  for (const [bx, by] of [[170, 386], [435, 382], [690, 388]]) {
+    ctx.fillStyle = 'rgba(120,20,20,0.6)'; ctx.beginPath(); ctx.arc(bx, by, 2.5, 0, Math.PI * 2); ctx.fill();
+  }
+  king.state = 'idle'; king.x = 90; king.y = 362; king.update(); king.draw(ctx, 0.65);
+  tickParticles(); vignette();
+}
+
+/* ── 3: Second Dream — The Sea ── */
+function renderSeaDream(t) {
+  // sky
+  const sg = ctx.createLinearGradient(0, 0, 0, H * 0.44);
+  sg.addColorStop(0, '#020408'); sg.addColorStop(1, '#060e1c');
+  ctx.fillStyle = sg; ctx.fillRect(0, 0, W, H * 0.44);
+  drawStars(t);
+  ctx.fillStyle = 'rgba(200,195,170,0.85)'; ctx.beginPath(); ctx.arc(155, 58, 24, 0, Math.PI * 2); ctx.fill();
+  const mg2 = ctx.createRadialGradient(155, 58, 0, 155, 58, 52);
+  mg2.addColorStop(0, 'rgba(200,195,170,0.4)'); mg2.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = mg2; ctx.beginPath(); ctx.arc(155, 58, 52, 0, Math.PI * 2); ctx.fill();
+  // sea layers
+  for (let layer = 0; layer < 4; layer++) {
+    const ly = H * 0.42 + layer * 18;
+    const seag = ctx.createLinearGradient(0, ly, 0, H);
+    seag.addColorStop(0, ['#0c2040', '#081830', '#051220', '#030810'][layer]); seag.addColorStop(1, '#020408');
+    ctx.fillStyle = seag; ctx.fillRect(0, ly, W, H - ly);
+  }
+  // waves
+  for (let wl = 0; wl < 7; wl++) {
+    const wy = H * 0.42 + wl * 14;
+    ctx.strokeStyle = `rgba(70,130,195,${0.5 - wl * 0.06})`; ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    for (let wx = 0; wx <= W; wx += 3) {
+      const wwy = wy + Math.sin(wx * 0.018 + t * 0.06 + wl * 0.8) * 5 + Math.sin(wx * 0.03 + t * 0.04) * 3;
+      wx === 0 ? ctx.moveTo(wx, wwy) : ctx.lineTo(wx, wwy);
+    }
+    ctx.stroke();
+  }
+  // moonlight on water
+  const shimG = ctx.createLinearGradient(105, H * 0.42, 205, H);
+  shimG.addColorStop(0, 'rgba(200,195,170,0.15)'); shimG.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = shimG;
+  ctx.beginPath(); ctx.moveTo(125, H * 0.42); ctx.lineTo(185, H * 0.42); ctx.lineTo(255, H); ctx.lineTo(55, H); ctx.closePath(); ctx.fill();
+  // ship
+  ctx.fillStyle = '#050c16';
+  ctx.beginPath(); ctx.moveTo(30, H * 0.42); ctx.lineTo(320, H * 0.42); ctx.lineTo(300, H * 0.42 + 30); ctx.lineTo(50, H * 0.42 + 30); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#040a10'; ctx.fillRect(160, H * 0.42 - 110, 5, 110);
+  ctx.fillStyle = '#050d14';
+  ctx.beginPath(); ctx.moveTo(163, H * 0.42 - 108); ctx.lineTo(225, H * 0.42 - 55); ctx.lineTo(163, H * 0.42 - 22); ctx.closePath(); ctx.fill();
+  // merchant on ship
+  ctx.save(); ctx.translate(90, H * 0.42 - 4);
+  ctx.fillStyle = '#2a1a08'; ctx.beginPath(); ctx.moveTo(-10, -20); ctx.lineTo(-13, 18); ctx.lineTo(13, 18); ctx.lineTo(10, -20); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = P.skin2; ctx.beginPath(); ctx.ellipse(0, -28, 7, 9, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#2a1808'; ctx.beginPath(); ctx.arc(-2.5, -29, 1.2, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.arc(2.5, -29, 1.2, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+  // divers
+  for (const [dx, dy, ph] of [[470, 305, 0], [590, 320, Math.PI * 0.7], [365, 345, Math.PI * 1.3]]) {
+    ctx.save(); ctx.translate(dx, dy); const dv = Math.sin(t * 0.06 + ph) * 20; ctx.translate(0, dv); ctx.rotate(Math.sin(t * 0.04 + ph) * 0.2);
+    ctx.fillStyle = '#3a2810'; ctx.beginPath(); ctx.ellipse(0, 0, 5, 18, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.save(); ctx.translate(-8, -12); ctx.rotate(Math.PI * 0.15); ctx.fillStyle = '#3a2810'; ctx.beginPath(); ctx.rect(-2, 0, 4, 12); ctx.fill(); ctx.restore();
+    ctx.save(); ctx.translate(8, -12); ctx.rotate(-Math.PI * 0.15); ctx.fillStyle = '#3a2810'; ctx.beginPath(); ctx.rect(-2, 0, 4, 12); ctx.fill(); ctx.restore();
+    ctx.beginPath(); ctx.ellipse(0, -22, 6, 7, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(100,180,255,0.3)'; ctx.beginPath(); ctx.ellipse(0, -22, 6, 7, 0, 0, Math.PI * 2); ctx.fill();
+    // air bubbles
+    for (let b = 0; b < 3; b++) {
+      const bxb = Math.sin(t * 0.07 + b * 2.1) * 4;
+      const byb = -30 - b * 9 - ((t * 0.4 + b * 20) % 28);
+      ctx.fillStyle = `rgba(180,220,255,${0.3 + b * 0.1})`; ctx.beginPath(); ctx.arc(bxb, byb, 2 - b * 0.3, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  }
+  // shark shadow
+  const sx = (t * 0.5 + 300) % (W + 200) - 100;
+  ctx.save(); ctx.translate(sx, 400 + Math.sin(t * 0.04) * 20);
+  ctx.fillStyle = 'rgba(10,30,50,0.5)'; ctx.beginPath(); ctx.moveTo(-40, 0); ctx.lineTo(30, -8); ctx.lineTo(40, 0); ctx.lineTo(30, 8); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(30, 0); ctx.lineTo(42, -14); ctx.lineTo(35, 0); ctx.fill();
+  ctx.restore();
+  for (let p = 0; p < 6; p++) drawPearl(278 + p * 90, 455 + Math.sin(t * 0.02 + p) * 3, t + p * 15);
+  king.state = 'idle'; king.x = 92; king.y = 385; king.update(); king.draw(ctx, 0.62);
+  tickParticles(); vignette();
+}
+
+/* ── 4: Third Dream — The Mine ── */
+function renderMineDream(t) {
+  const bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, '#0a0604'); bg.addColorStop(1, '#060402');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  // rock strata
+  for (let rl = 0; rl < 7; rl++) {
+    const rx = rl * 130 - 20, rw = 80 + (rl % 3) * 30;
+    ctx.fillStyle = ['#1e1408', '#2a1c0c', '#221608', '#180e06', '#241a0a', '#1c1206', '#201006'][rl];
+    ctx.beginPath(); ctx.moveTo(rx, 0); ctx.lineTo(rx + rw, 0); ctx.lineTo(rx + rw + 15, H); ctx.lineTo(rx - 15, H); ctx.closePath(); ctx.fill();
+  }
+  ctx.fillStyle = '#160e06'; ctx.fillRect(0, H - 70, W, 70);
+  ctx.strokeStyle = 'rgba(28,16,6,0.8)'; ctx.lineWidth = 1.5;
+  for (let cx = 50; cx < W; cx += 70) { ctx.beginPath(); ctx.moveTo(cx, H - 70); ctx.lineTo(cx + 15, H - 50); ctx.lineTo(cx - 5, H - 30); ctx.stroke(); }
+  ctx.strokeStyle = '#2a1e10'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, H - 72); ctx.lineTo(W, H - 72); ctx.stroke();
+  ctx.lineWidth = 1.2; ctx.strokeStyle = '#1e1408';
+  for (let sl = 0; sl < W; sl += 38) { ctx.beginPath(); ctx.moveTo(sl, H - 76); ctx.lineTo(sl, H - 68); ctx.stroke(); }
+  for (const tx of [65, 268, 518, 768]) drawTorch(tx, 110, t);
+  for (const tx of [65, 268, 518, 768]) {
+    const tg = ctx.createRadialGradient(tx, 115, 0, tx, 115, 140);
+    tg.addColorStop(0, 'rgba(255,120,18,0.22)'); tg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = tg; ctx.fillRect(0, 0, W, H);
+  }
+  // mine cart
+  const cartX = (tick * 0.35) % W;
+  ctx.fillStyle = '#2a1a0a'; ctx.beginPath(); ctx.rect(cartX - 25, H - 90, 50, 30); ctx.fill();
+  ctx.strokeStyle = '#3a2810'; ctx.lineWidth = 1.5; ctx.strokeRect(cartX - 25, H - 90, 50, 30);
+  for (const [wx, wy] of [[cartX - 16, H - 60], [cartX + 16, H - 60]]) {
+    ctx.fillStyle = '#1a1008'; ctx.beginPath(); ctx.arc(wx, wy, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#4a3018'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(wx, wy, 6, 0, Math.PI * 2); ctx.stroke();
+  }
+  // rubies in cart
+  for (let ri = 0; ri < 4; ri++) {
+    ctx.fillStyle = P.ruby2;
+    ctx.beginPath(); ctx.moveTo(cartX - 14 + ri * 8, H - 80); ctx.lineTo(cartX - 10 + ri * 8, H - 73); ctx.lineTo(cartX - 14 + ri * 8, H - 68); ctx.lineTo(cartX - 18 + ri * 8, H - 73); ctx.closePath(); ctx.fill();
+  }
+  // gem veins
+  for (const [gx, gy, gc] of [[85, 180, P.ruby], [188, 255, P.gold], [328, 205, P.ruby], [455, 162, '#1a4a8b'], [588, 225, P.ruby], [718, 195, P.gold]]) gemVein(gx, gy, gc, t);
+  slave1.state = 'work'; slave1.update(); slave1.draw(ctx);
+  slave2.state = 'work'; slave2.update(); slave2.draw(ctx);
+  slave3.state = 'work'; slave3.update(); slave3.draw(ctx);
+  // pickaxes
+  for (const [sx, sy] of [[210, 358], [470, 354], [660, 364]]) {
+    const ang = Math.sin(t * 0.18) * 1.3;
+    ctx.save(); ctx.translate(sx + 14, sy - 8); ctx.rotate(ang);
+    ctx.strokeStyle = '#7a7060'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -24); ctx.stroke();
+    ctx.fillStyle = '#5a5050'; ctx.beginPath(); ctx.moveTo(-5, -24); ctx.lineTo(5, -24); ctx.lineTo(7, -19); ctx.lineTo(-7, -19); ctx.closePath(); ctx.fill();
+    ctx.restore();
+    if (Math.sin(t * 0.18) > 0.92) spawnP(sx, sy - 30, 3, { color: 'rgba(255,200,80,0.9)', r: 1.5, spread: 3, rise: 1.5, decay: 0.06, gravity: 0.05 });
+  }
+  drawDeathAt(ctx, 748, 308, t);
+  king.state = 'idle'; king.x = 90; king.y = 378; king.update(); king.draw(ctx, 0.65);
+  tickParticles(); vignette();
+}
+
+/* ── 5: The Awakening — Refusal ── */
+function renderAwakening(t) {
+  const sg2 = ctx.createLinearGradient(0, 0, 0, H);
+  sg2.addColorStop(0, '#0a0604'); sg2.addColorStop(0.3, '#2a1408'); sg2.addColorStop(0.6, '#5a2808'); sg2.addColorStop(1, '#1a0e06');
+  ctx.fillStyle = sg2; ctx.fillRect(0, 0, W, H);
+  // dawn sun
+  const sunX = 695, sunY = 85;
+  for (let ray = 0; ray < 12; ray++) {
+    const ang = (ray / 12) * Math.PI * 2 + t * 0.008;
+    const len = 70 + Math.sin(t * 0.05 + ray) * 22;
+    ctx.strokeStyle = `rgba(255,${170 + ray * 4 | 0},40,${0.1 + Math.sin(t * 0.05 + ray) * 0.04})`; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(sunX, sunY); ctx.lineTo(sunX + Math.cos(ang) * len, sunY + Math.sin(ang) * len); ctx.stroke();
+  }
+  ctx.fillStyle = '#f0b840'; ctx.beginPath(); ctx.arc(sunX, sunY, 24, 0, Math.PI * 2); ctx.fill();
+  const sunGl = ctx.createRadialGradient(sunX, sunY, 0, sunX, sunY, 90);
+  sunGl.addColorStop(0, 'rgba(255,180,40,0.38)'); sunGl.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = sunGl; ctx.fillRect(0, 0, W, H);
+  // palace wall
+  ctx.fillStyle = '#2c2018'; ctx.fillRect(185, 68, 444, 385);
+  ctx.fillStyle = '#241a10'; ctx.fillRect(205, 88, 404, 365);
+  // cathedral windows
+  for (const [wx, wy] of [[275, 100], [430, 88], [562, 100]]) {
+    ctx.fillStyle = '#100a06'; ctx.beginPath(); ctx.arc(wx, wy + 32, 28, Math.PI, 0, false); ctx.rect(wx - 28, wy + 32, 56, 48); ctx.fill();
+    const wcs = [['#8b1a1a', '#d4a843', '#1a4a8b'], ['#1a4a8b', '#8b1a1a', '#d4a843'], ['#d4a843', '#1a4a8b', '#8b1a1a']];
+    wcs[0].forEach((c, i) => { ctx.fillStyle = c + '90'; ctx.fillRect(wx - 18 + i * 12, wy + 37, 11, 38); });
+    const wl2 = ctx.createRadialGradient(wx, wy + 56, 0, wx, wy + 56, 65);
+    wl2.addColorStop(0, 'rgba(255,200,80,0.07)'); wl2.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = wl2; ctx.fillRect(0, 0, W, H);
+  }
+  // cross
+  ctx.fillStyle = '#1c1610'; ctx.beginPath(); ctx.moveTo(430, 4); ctx.lineTo(400, 70); ctx.lineTo(460, 70); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = P.gold; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(430, 8); ctx.lineTo(430, 40); ctx.stroke(); ctx.beginPath(); ctx.moveTo(420, 22); ctx.lineTo(440, 22); ctx.stroke();
+  // cathedral steps
+  for (let s = 0; s < 5; s++) { ctx.fillStyle = `rgba(38,26,14,${0.8 - s * 0.1})`; ctx.fillRect(185 + s * 12, 400 + s * 10, 444 - s * 24, 12); }
+  // rejected robe on floor
+  ctx.fillStyle = P.robe; ctx.save(); ctx.translate(658, 420); ctx.rotate(-0.3);
+  ctx.beginPath(); ctx.moveTo(-28, -15); ctx.lineTo(-32, 15); ctx.lineTo(32, 15); ctx.lineTo(28, -15); ctx.closePath(); ctx.fill();
+  const rsh2 = ctx.createLinearGradient(-28, -15, 28, 15);
+  rsh2.addColorStop(0, `rgba(212,168,67,${0.15 + Math.sin(t * 0.05) * 0.05})`); rsh2.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = rsh2; ctx.beginPath(); ctx.moveTo(-28, -15); ctx.lineTo(-32, 15); ctx.lineTo(32, 15); ctx.lineTo(28, -15); ctx.closePath(); ctx.fill();
+  ctx.restore();
+  // king in goatherd outfit walking
+  ctx.save(); ctx.translate(430, 388);
+  king.state = 'goat'; king.cfg.render(ctx, king.frame, 'goat', t); king.update();
+  ctx.restore();
+  drawChamberlainAt(ctx, 198, 392, t);
+  tickParticles(); vignette(0.7);
+}
+
+/* ── 6: Walk to Cathedral — Mockery ── */
+function renderMockery(t) {
+  // golden morning sky
+  const sk = ctx.createLinearGradient(0, 0, 0, H);
+  sk.addColorStop(0, '#1a0c04'); sk.addColorStop(0.4, '#3a1a08'); sk.addColorStop(0.7, '#6a2e0a'); sk.addColorStop(1, '#1a0e06');
+  ctx.fillStyle = sk; ctx.fillRect(0, 0, W, H);
+  // sun glow
+  const sg3 = ctx.createRadialGradient(750, 95, 0, 750, 95, 200);
+  sg3.addColorStop(0, 'rgba(255,180,40,0.35)'); sg3.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = sg3; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#f0b840'; ctx.beginPath(); ctx.arc(750, 95, 28, 0, Math.PI * 2); ctx.fill();
+  // cobblestone road
+  ctx.fillStyle = '#1a1410'; ctx.fillRect(0, 340, W, H - 340);
+  for (let cy = 350; cy < H; cy += 22) {
+    for (let cx = 0; cx < W; cx += 38) {
+      ctx.fillStyle = `rgba(${40 + (cx + cy) % 20},${30 + (cx + cy) % 15},${20 + (cx + cy) % 10},0.5)`;
+      ctx.fillRect(cx + 2, cy + 2, 33, 16);
+      ctx.strokeStyle = 'rgba(10,8,5,0.6)'; ctx.lineWidth = 0.8; ctx.strokeRect(cx + 2, cy + 2, 33, 16);
+    }
+  }
+  // buildings either side
+  for (const [bx, bw, bh] of [[0, 145, 220], [695, 165, 190]]) {
+    ctx.fillStyle = '#181008'; ctx.fillRect(bx, H - bh, bw, bh);
+    ctx.fillStyle = '#201408'; ctx.fillRect(bx + 10, H - bh - 15, bw - 20, 20);
+    // windows
+    for (let wi = 0; wi < 3; wi++) {
+      const wy2 = H - bh + 20 + wi * 55;
+      ctx.fillStyle = `rgba(255,${200 + Math.sin(t * 0.04 + wi) * 30 | 0},60,${0.15 + Math.sin(t * 0.06 + wi) * 0.05})`;
+      ctx.fillRect(bx + 20 + (bw > 150 ? 0 : 0), wy2, 28, 36);
+    }
+  }
+  // king walking forward
+  const walkX = 430 + Math.sin(t * 0.05) * 3;
+  ctx.save(); ctx.translate(walkX, 388); king.state = 'goat'; king.cfg.render(ctx, king.frame, 'goat', t); king.update(); ctx.restore();
+  // mocking courtiers
+  drawCourtierAt(ctx, 175, 382, t, 1, true);
+  drawCourtierAt(ctx, 668, 385, t, -1, true);
+  // finger-pointing soldier
+  ctx.save(); ctx.translate(292, 386);
+  ctx.fillStyle = '#3a2a1a'; ctx.beginPath(); ctx.moveTo(-10, -22); ctx.lineTo(-13, 20); ctx.lineTo(13, 20); ctx.lineTo(10, -22); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = P.skin2; ctx.beginPath(); ctx.ellipse(0, -30, 6, 8, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.save(); ctx.translate(11, -8); ctx.rotate(-0.8);
+  ctx.strokeStyle = P.skin2; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(12, -8); ctx.stroke(); ctx.restore();
+  ctx.restore();
+  // laughter "!" marks
+  if (tick % 80 < 45) {
+    ctx.fillStyle = 'rgba(200,180,100,0.7)'; ctx.font = "bold 14px 'Playfair Display',serif";
+    ctx.fillText('!', 205, 345); ctx.fillText('Ha!', 630, 348); ctx.fillText('?!', 560, 360);
+  }
+  tickParticles(); vignette(0.65);
+}
+
+/* ── 7: The Bishop's Confrontation ── */
+function renderCathedral(t) {
+  const bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, '#1e1408'); bg.addColorStop(0.5, '#140e08'); bg.addColorStop(1, '#0a0604');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  // columns
+  for (const cx2 of [82, 230, 610, 758]) {
+    ctx.fillStyle = '#1c1610'; ctx.fillRect(cx2 - 18, 68, 36, H - 68);
+    ctx.fillStyle = 'rgba(255,255,255,0.02)'; ctx.fillRect(cx2 - 4, 68, 6, H - 68);
+    ctx.strokeStyle = '#2a1e14'; ctx.lineWidth = 1; ctx.strokeRect(cx2 - 18, 68, 36, H - 68);
+    ctx.fillStyle = '#2a2018'; ctx.fillRect(cx2 - 22, 66, 44, 14);
+  }
+  // rose window
+  ctx.save(); ctx.translate(430, 148);
+  ctx.strokeStyle = P.gold3; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(0, 0, 115, 0, Math.PI * 2); ctx.stroke();
+  const wp = 0.5 + Math.sin(t * 0.07) * 0.2;
+  const wgl = ctx.createRadialGradient(0, 0, 18, 0, 0, 115);
+  wgl.addColorStop(0, `rgba(255,220,80,${0.22 * wp})`); wgl.addColorStop(0.7, `rgba(255,160,30,${0.1 * wp})`); wgl.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = wgl; ctx.beginPath(); ctx.arc(0, 0, 115, 0, Math.PI * 2); ctx.fill();
+  const pc = ['#8b1a1a', '#d4a843', '#1a4a8b', '#1a6a1a', '#8b1a40', '#d4a820', '#4a1a8b', '#1a6060'];
+  for (let pi = 0; pi < 8; pi++) {
+    const pa = pi / 8 * Math.PI * 2, pb = (pi + 1) / 8 * Math.PI * 2;
+    ctx.fillStyle = pc[pi] + 'a0'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 110, pa, pb); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(212,168,67,0.45)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(pa) * 110, Math.sin(pa) * 110); ctx.stroke();
+  }
+  ctx.fillStyle = P.gold2; ctx.beginPath(); ctx.arc(0, 0, 18, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+  // soft light shaft
+  const lsg = ctx.createLinearGradient(430, 148, 430, H);
+  lsg.addColorStop(0, `rgba(255,220,80,${0.18 + Math.sin(t * 0.06) * 0.05})`);
+  lsg.addColorStop(0.4, 'rgba(255,200,60,0.08)'); lsg.addColorStop(1, 'rgba(255,180,40,0)');
+  ctx.fillStyle = lsg;
+  ctx.beginPath(); ctx.moveTo(312, 148); ctx.lineTo(548, 148); ctx.lineTo(520, H); ctx.lineTo(340, H); ctx.closePath(); ctx.fill();
+  // altar
+  ctx.fillStyle = '#2a1e14'; ctx.fillRect(310, 400, 240, 70);
+  ctx.fillStyle = '#3a2a1a'; ctx.fillRect(320, 392, 220, 12);
+  ctx.fillStyle = P.gold3; ctx.fillRect(315, 396, 230, 3);
+  // candles on altar
+  for (const [cx3, cy3] of [[348, 382], [512, 382]]) {
+    ctx.fillStyle = '#e8e0c8'; ctx.fillRect(cx3 - 2, cy3 - 28, 5, 28);
+    const cg2 = ctx.createRadialGradient(cx3, cy3 - 30, 0, cx3, cy3 - 30, 18);
+    cg2.addColorStop(0, `rgba(255,220,80,${0.5 + Math.sin(t * 0.12 + cx3) * 0.2})`); cg2.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = cg2; ctx.beginPath(); ctx.ellipse(cx3, cy3 - 30, 8, 12, 0, 0, Math.PI * 2); ctx.fill();
+  }
+  king.state = 'goat'; king.x = 540; king.y = 388; king.update(); king.draw(ctx);
+  drawBishopAt(ctx, 212, 392, t);
+  tickParticles(); vignette(0.45);
+}
+
+/* ── 8: The Transfiguration ── */
+function renderTransfiguration(t) {
+  const bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, '#1e1408'); bg.addColorStop(0.5, '#140e08'); bg.addColorStop(1, '#0a0604');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  // columns
+  for (const cx2 of [82, 230, 610, 758]) {
+    ctx.fillStyle = '#1c1610'; ctx.fillRect(cx2 - 18, 68, 36, H - 68);
+    ctx.fillStyle = 'rgba(255,255,255,0.02)'; ctx.fillRect(cx2 - 4, 68, 6, H - 68);
+    ctx.strokeStyle = '#2a1e14'; ctx.lineWidth = 1; ctx.strokeRect(cx2 - 18, 68, 36, H - 68);
+    ctx.fillStyle = '#2a2018'; ctx.fillRect(cx2 - 22, 66, 44, 14);
+  }
+  // radiant rose window
+  ctx.save(); ctx.translate(430, 148);
+  ctx.strokeStyle = P.gold3; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(0, 0, 115, 0, Math.PI * 2); ctx.stroke();
+  const wp = 0.7 + Math.sin(t * 0.07) * 0.3;
+  const wgl = ctx.createRadialGradient(0, 0, 18, 0, 0, 115);
+  wgl.addColorStop(0, `rgba(255,220,80,${0.4 * wp})`); wgl.addColorStop(0.7, `rgba(255,160,30,${0.15 * wp})`); wgl.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = wgl; ctx.beginPath(); ctx.arc(0, 0, 115, 0, Math.PI * 2); ctx.fill();
+  const pc = ['#8b1a1a', '#d4a843', '#1a4a8b', '#1a6a1a', '#8b1a40', '#d4a820', '#4a1a8b', '#1a6060'];
+  for (let pi = 0; pi < 8; pi++) {
+    const pa = pi / 8 * Math.PI * 2, pb = (pi + 1) / 8 * Math.PI * 2;
+    ctx.fillStyle = pc[pi] + 'c0'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 110, pa, pb); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(212,168,67,0.55)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(pa) * 110, Math.sin(pa) * 110); ctx.stroke();
+  }
+  ctx.fillStyle = P.gold2; ctx.beginPath(); ctx.arc(0, 0, 18, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+  // massive light shaft
+  const lsg = ctx.createLinearGradient(430, 148, 430, H);
+  lsg.addColorStop(0, `rgba(255,220,80,${0.55 + Math.sin(t * 0.06) * 0.12})`);
+  lsg.addColorStop(0.4, 'rgba(255,200,60,0.25)'); lsg.addColorStop(1, 'rgba(255,180,40,0)');
+  ctx.fillStyle = lsg;
+  ctx.beginPath(); ctx.moveTo(295, 148); ctx.lineTo(565, 148); ctx.lineTo(540, H); ctx.lineTo(320, H); ctx.closePath(); ctx.fill();
+  // divine halo behind king
+  const hr = 65 + Math.sin(t * 0.08) * 12;
+  const hgr = ctx.createRadialGradient(430, 318, 10, 430, 318, hr);
+  hgr.addColorStop(0, 'rgba(255,230,90,0.75)'); hgr.addColorStop(0.5, 'rgba(255,200,60,0.3)'); hgr.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = hgr; ctx.beginPath(); ctx.arc(430, 318, hr, 0, Math.PI * 2); ctx.fill();
+  // golden particles streaming down
+  if (tick % 2 === 0) spawnP(375 + Math.random() * 110, 148 + Math.random() * 30, 2, { color: 'rgba(255,220,80,0.85)', r: 1.8, spread: 1.5, rise: -0.3, gravity: 0.04, decay: 0.008 });
+  tickParticles();
+  // king in glow state
+  king.state = 'glow'; king.x = 430; king.y = 375; king.update(); king.draw(ctx);
+  // sceptre of light
+  ctx.save(); ctx.translate(462, 345); ctx.rotate(-0.18);
+  ctx.fillStyle = P.gold; ctx.fillRect(-2, -60, 4, 60);
+  const sg3 = ctx.createRadialGradient(0, -64, 0, 0, -64, 16);
+  sg3.addColorStop(0, 'rgba(255,250,160,1)'); sg3.addColorStop(0.5, P.gold2); sg3.addColorStop(1, 'rgba(255,180,40,0)');
+  ctx.fillStyle = sg3; ctx.beginPath(); ctx.arc(0, -64, 16, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#f0c060'; ctx.beginPath(); ctx.arc(0, -64, 9, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+  // kneeling courtiers
+  for (const [kx, ky] of [[125, 428], [295, 432], [558, 430], [695, 424]]) {
+    ctx.fillStyle = '#2a2018'; ctx.beginPath(); ctx.ellipse(kx, ky, 14, 8, -0.3, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = P.skin2; ctx.beginPath(); ctx.ellipse(kx, ky - 16, 6, 8, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.save(); ctx.translate(kx, ky - 10); ctx.rotate(0.9);
+    ctx.fillStyle = P.skin2; ctx.beginPath(); ctx.ellipse(0, -9, 5, 7, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+  }
+  drawBishopAt(ctx, 210, 390, t);
+  // kneeling courtier on right side — visible sprite to match dialogue bubble
+  drawCourtierAt(ctx, 672, 400, t, -1, false);
+  vignette(0.35);
+}
+
+/* ══════════════════════════════════════════════════════════════
+   SCENE TABLE
+══════════════════════════════════════════════════════════════ */
+const SCENES = [
+  { name: 'Prologue — The Hidden Heir',         narrative: 'A royal herald rides to the hills with stunning news: a shepherd boy, born of a secret love, is the rightful heir to the throne. He is fetched from the goat-pens to a palace of gold.',                         render: renderPrologue       },
+  { name: 'Scene I — The Palace Chamber',       narrative: 'The young heir, dazzled by the palace\'s treasures, falls helplessly in love with beautiful things — robes of woven gold, rubies bright as blood, and silks from distant lands. Tomorrow he shall be crowned.', render: renderPalace         },
+  { name: 'Scene II — First Dream: The Weavers', narrative: 'That night he dreamt he stood in a dim attic where pale, gaunt weavers toiled at the loom — their fingers bleeding, their children starving — weaving the very robe he longed to wear.',              render: renderWeaversDream   },
+  { name: 'Scene III — Second Dream: The Sea',  narrative: 'He dreamt of a black galleon on a leaden sea. Divers plunged into the freezing depths to harvest pearls, while a cold merchant watched from the ship, unmoved by their drowning.',                        render: renderSeaDream       },
+  { name: 'Scene IV — Third Dream: The Mine',   narrative: 'He dreamt of a deep mine where slaves broke rubies from the rock by torchlight. A terrible figure — Death himself, with Avarice beside him — watched from the shadows without a trace of pity.',           render: renderMineDream      },
+  { name: 'Scene V — The Awakening: Refusal',   narrative: 'He awoke and refused his coronation robes. In the rough jerkin of a goatherd he would go before God. The chamberlain pleaded and warned him of humiliation, but the Young King would not turn back.',     render: renderAwakening      },
+  { name: 'Scene VI — The Walk: Mockery',       narrative: 'Walking to the cathedral, courtiers laughed and mocked him openly. Soldiers sneered. The crowds fell silent in disbelief. Yet the Young King walked on, serene and unashamed, through their contempt.',     render: renderMockery        },
+  { name: 'Scene VII — The Bishop\'s Challenge', narrative: 'At the cathedral door, the Bishop blocked his way. How could God accept a king in a peasant\'s garb? The Young King answered with the truth of his three dreams, refusing to clothe himself in suffering.',  render: renderCathedral      },
+  { name: 'Scene VIII — The Transfiguration',   narrative: 'Through the great rose window burst a shaft of divine sunlight. In it stood the Young King, clothed in golden light — a crown upon his brow, a sceptre in his hand — dressed by God Himself in glory.',       render: renderTransfiguration },
+];
+
+/* ══════════════════════════════════════════════════════════════
+   CHAPTER DOTS
+══════════════════════════════════════════════════════════════ */
+function buildChapterDots() {
+  const container = document.getElementById('chapter-dots');
+  container.innerHTML = '';
+  SCENES.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 0 ? ' active' : '');
+    d.title = SCENES[i].name;
+    d.onclick = () => goToScene(i);
+    container.appendChild(d);
+  });
+}
+function updateDots() {
+  document.querySelectorAll('.dot').forEach((d, i) => {
+    d.className = 'dot' + (i === currentScene ? ' active' : visitedScenes.has(i) ? ' visited' : '');
+  });
+}
+
+/* ══════════════════════════════════════════════════════════════
+   SCENE TRANSITION
+══════════════════════════════════════════════════════════════ */
+function goToScene(idx) {
+  if (idx < 0 || idx >= SCENES.length || idx === currentScene) return;
+  pendingScene = idx; fadeDir = 1;
+}
+function nextScene() { goToScene(currentScene + 1); }
+function prevScene() { goToScene(currentScene - 1); }
+
+function updateFade() {
+  if (fadeDir === 1) {
+    fadeAlpha = Math.min(1, fadeAlpha + 0.045);
+    if (fadeAlpha >= 1) {
+      fadeDir = -1;
+      currentScene = pendingScene;
+      visitedScenes.add(currentScene);
+      dialogueIndex = 0;
+      activeBubble  = null;
+      updateNarrative();
+      updateSceneLabel();
+      updateProgress();
+      updateDots();
+      setTimeout(() => showDialogue(currentScene, 0), 800);
+    }
+  } else if (fadeDir === -1) {
+    fadeAlpha = Math.max(0, fadeAlpha - 0.045);
+    if (fadeAlpha <= 0) fadeDir = 0;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   UI UPDATES
+══════════════════════════════════════════════════════════════ */
+function updateNarrative() {
+  const el = document.getElementById('narr-text');
+  el.classList.remove('visible');
+  setTimeout(() => { el.textContent = SCENES[currentScene].narrative; el.classList.add('visible'); }, 350);
+}
+function updateSceneLabel() {
+  document.getElementById('scene-label').textContent   = SCENES[currentScene].name;
+  document.getElementById('scene-counter').textContent = `${currentScene + 1} / ${SCENES.length}`;
+}
+function updateProgress() {
+  document.getElementById('progress-fill').style.width = `${((currentScene + 1) / SCENES.length) * 100}%`;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   MAIN LOOP
+══════════════════════════════════════════════════════════════ */
+function loop() {
+  tick++;
+  ctx.clearRect(0, 0, W, H);
+  SCENES[currentScene].render(tick);
+  updateBubble();
+  drawBubble(activeBubble);
+  updateFade();
+  if (fadeAlpha > 0) { ctx.fillStyle = `rgba(0,0,0,${fadeAlpha})`; ctx.fillRect(0, 0, W, H); }
+  requestAnimationFrame(loop);
+}
+
+/* ══════════════════════════════════════════════════════════════
+   START
+══════════════════════════════════════════════════════════════ */
+function startStory() {
+  const ts = document.getElementById('title-screen');
+  ts.style.opacity = '0';
+  setTimeout(() => { ts.style.display = 'none'; }, 1800);
+  buildChapterDots();
+  updateNarrative();
+  updateSceneLabel();
+  updateProgress();
+  setTimeout(() => showDialogue(0, 0), 1200);
+  loop();
+}
+
+
+/* ══════════════════════════════════════════════════════════════
+   VOICE ENGINE  — Web Speech API, distinct voice per character
+══════════════════════════════════════════════════════════════ */
+let voiceEnabled = true;
+let availableVoices = [];
+let voicesReady = false;
+
+function loadVoices() {
+  availableVoices = window.speechSynthesis.getVoices();
+  if (availableVoices.length > 0) { voicesReady = true; buildVoiceCast(); }
+}
+if (window.speechSynthesis) {
+  window.speechSynthesis.onvoiceschanged = loadVoices;
+  loadVoices();
+}
+
+/* ── Voice selector ─────────────────────────────────────────
+   Tries name hints first, then falls back to a specific index
+   slot from the available English voices so each character
+   reliably gets a DIFFERENT voice object even if hints miss.
+─────────────────────────────────────────────────────────── */
+function findVoice(hints, slotIndex) {
+  const en = availableVoices.filter(v => v.lang.startsWith('en'));
+  for (const hint of hints) {
+    const m = en.find(v => v.name.toLowerCase().includes(hint.toLowerCase()));
+    if (m) return m;
+  }
+  return en[slotIndex % Math.max(en.length, 1)] || availableVoices[0] || null;
+}
+
+/* ── Character cast ─────────────────────────────────────────
+   hints      : voice name substrings to search (priority order)
+   slot       : fallback index into English voices list
+   pitch      : 0.1 (very deep) → 2.0 (very high)
+   rate       : 0.6 (grave/slow) → 1.3 (brisk/nervous)
+
+   Characters are deliberately spread across very different
+   pitch+rate combinations so even if 2 chars land on the
+   same underlying voice they still sound distinct.
+─────────────────────────────────────────────────────────── */
+const CAST = {
+  // Hero — earnest, clear young tenor
+  'Young King':     { hints:['daniel','aaron','rishi','oliver'],    slot:0,  pitch:1.20, rate:0.92 },
+  // Bishop — authoritative, low, measured
+  'Bishop':         { hints:['george','arthur','albert','gordon'],  slot:1,  pitch:0.60, rate:0.76 },
+  // Death — lowest pitch, slowest, sepulchral
+  'Death':          { hints:['alex','fred','ralph','bruce'],        slot:2,  pitch:0.38, rate:0.65 },
+  // Merchant — clipped, cold, impatient
+  'Merchant':       { hints:['reed','tom','thomas','lee'],          slot:3,  pitch:0.85, rate:1.20 },
+  // Royal Herald — loud, crisp proclamation
+  'Royal Herald':   { hints:['david','mark','james','daniel'],      slot:4,  pitch:1.02, rate:1.10 },
+  // Old Woodcutter — warm, gravelly storyteller
+  'Old Woodcutter': { hints:['albert','arthur','gordon','alex'],    slot:5,  pitch:0.68, rate:0.78 },
+  // Chamberlain — officious, fussy, mid-range
+  'Chamberlain':    { hints:['oliver','chris','james','aaron'],     slot:6,  pitch:0.90, rate:1.02 },
+  // Weaver — flat, exhausted, monotone
+  'Weaver':         { hints:['gordon','bruce','fred','lee'],        slot:7,  pitch:0.78, rate:0.80 },
+  // Old Weaver — older, more broken than Weaver
+  'Old Weaver':     { hints:['alex','albert','ralph','fred'],       slot:8,  pitch:0.62, rate:0.73 },
+  // Slave — rough, strained, low energy
+  'Slave':          { hints:['lee','tom','bruce','gordon'],         slot:9,  pitch:0.73, rate:0.83 },
+  // Diver — breathless, urgent
+  'Diver':          { hints:['reed','rishi','mark','david'],        slot:10, pitch:0.96, rate:1.08 },
+  // Courtiers — high, sneering, mocking (same type, slightly different)
+  'Courtier':       { hints:['aaron','oliver','chris','james'],     slot:11, pitch:1.38, rate:1.14 },
+  'Courtier A':     { hints:['aaron','oliver','chris','james'],     slot:11, pitch:1.42, rate:1.20 },
+  'Courtier B':     { hints:['oliver','chris','aaron','reed'],      slot:12, pitch:1.28, rate:1.12 },
+  // Soldier — gruff, flat, terse
+  'Soldier':        { hints:['gordon','lee','tom','fred'],          slot:13, pitch:0.76, rate:0.97 },
+};
+
+/* Resolved cast map — built once voices load */
+const resolvedCast = {};
+let castBuilt = false;
+
+function buildVoiceCast() {
+  for (const [char, cfg] of Object.entries(CAST)) {
+    resolvedCast[char] = {
+      voice: findVoice(cfg.hints, cfg.slot),
+      pitch: cfg.pitch,
+      rate:  cfg.rate
+    };
+  }
+  castBuilt = true;
+}
+
+function getVoiceFor(speaker) {
+  if (!castBuilt) buildVoiceCast();
+  return resolvedCast[speaker] || { voice: findVoice([], 0), pitch: 1.0, rate: 1.0 };
+}
+
+/* speakLine — cancels current speech, then speaks the new line
+   with the character's own assigned voice + pitch + rate.
+   The 80ms delay lets cancel() flush before the new speak(). */
+function speakLine(speaker, text) {
+  if (!voiceEnabled || !window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  setTimeout(() => {
+    const utter = new SpeechSynthesisUtterance(text);
+    const vp = getVoiceFor(speaker);
+    if (vp.voice) utter.voice = vp.voice;
+    utter.pitch = vp.pitch;
+    utter.rate  = vp.rate;
+    utter.lang  = (vp.voice && vp.voice.lang) ? vp.voice.lang : 'en-GB';
+    window.speechSynthesis.speak(utter);
+  }, 80);
+}
+
+function toggleVoice() {
+  voiceEnabled = !voiceEnabled;
+  const btn = document.getElementById('voice-toggle');
+  if (!voiceEnabled) {
+    window.speechSynthesis && window.speechSynthesis.cancel();
+    btn.textContent = '\uD83D\uDD07 Voice Off';
+    btn.style.color = '#5a3a18';
+    btn.style.borderColor = '#3a2010';
+  } else {
+    btn.textContent = '\uD83D\uDD0A Voice On';
+    btn.style.color = '';
+    btn.style.borderColor = '';
+  }
+}
+
+
+</script>
+</body>
+</html>
